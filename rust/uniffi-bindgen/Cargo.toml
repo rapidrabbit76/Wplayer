@@ -6,4 +6,4 @@ publish = false
 license = "GPL-3.0-or-later"
 
 [dependencies]
-uniffi = { version = "0.32", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }

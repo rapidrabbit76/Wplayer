@@ -33,7 +33,7 @@ smb = "0.12"
 suppaftp = { version = "13", features = ["rustls-ring"] }
 thiserror = "2.0.21"
 tokio = { version = "1.53.3", features = ["rt-multi-thread", "sync", "time", "macros", "fs"] }
-uniffi = { version = "0.32", features = ["tokio"] }
+uniffi = { version = "0.33", features = ["tokio"] }
 webpki-roots = "1.0.9"
 whisper-rs = "0.16"
 
