@@ -48,7 +48,7 @@ Video: [Cyberpunk: Edgerunners — Official Trailer](https://www.youtube.com/wat
 - HDR tone mapping, FSR, RAVU, FSRCNNX and Anime4K upscaling.
 - Background audio, picture-in-picture, headset controls and TV remote support.
 - Network cache, resumable downloads and folder locking with device authentication.
-- English, Korean and Chinese. Dark, pure-black and wallpaper-color themes.
+- English, Korean, Chinese and Vietnamese. Dark, pure-black and wallpaper-color themes.
 
 ## Build
 

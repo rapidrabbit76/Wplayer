@@ -115,12 +115,12 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    // English by default (values/), Korean in values-ko/, Chinese in values-zh/; the generated
-    // locale config lists them for the system's per-app language setting. Libraries' translations
-    // into other languages are dropped, so their text matches the app's language.
+    // English by default (values/), Korean in values-ko/, Chinese in values-zh/, Vietnamese in
+    // values-vi/; the generated locale config lists them for the system's per-app language setting.
+    // Libraries' translations into other languages are dropped, so their text matches the app's language.
     androidResources {
         generateLocaleConfig = true
-        localeFilters += listOf("en", "ko", "zh")
+        localeFilters += listOf("en", "ko", "zh", "vi")
     }
 
     buildFeatures {
