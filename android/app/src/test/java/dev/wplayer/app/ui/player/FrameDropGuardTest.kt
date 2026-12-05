@@ -6,9 +6,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class FrameDropGuardTest {
-    /** Feeds one sample a second for [seconds] and returns the seconds at which the guard fired. */
+    /**
+     * Feeds one sample a second for [seconds] of a 24 fps video shown in full, and returns
+     * the seconds at which the guard fired.
+     */
     private fun FrameDropGuard.run(seconds: IntRange, playing: Boolean = true, drops: (Int) -> Long): List<Int> =
-        seconds.filter { update(it.toDouble(), drops(it), playing) }
+        seconds.filter { update(it.toDouble(), drops(it), presentedFrames = it * 24L, sourceFps = 24.0, playing = playing) }
+
+    /** Like [run] for a 29.97 fps video of which [shownPerSecond] frames reach the screen, none counted as dropped. */
+    private fun FrameDropGuard.runShowing(seconds: IntRange, shownPerSecond: Double, sourceFps: Double? = 29.97): List<Int> =
+        seconds.filter { update(it.toDouble(), 0, presentedFrames = (it * shownPerSecond).toLong(), sourceFps = sourceFps, playing = true) }
 
     @Test
     fun `an occasional dropped frame keeps the enhancement`() {
@@ -33,8 +40,23 @@ class FrameDropGuardTest {
     fun `a new file starting its count over is not mistaken for drops`() {
         val guard = FrameDropGuard()
         guard.run(0..10) { 100 }
-        assertFalse(guard.update(11.0, 0, playing = true))
+        assertFalse(guard.update(11.0, 0, presentedFrames = 11 * 24L, sourceFps = 24.0, playing = true))
         assertEquals(emptyList<Int>(), guard.run(12..30) { 1 })
+    }
+
+    @Test
+    fun `a picture shown slower than the video lowers it even without counted drops`() {
+        // #69: 29.97 fps anime played at 23 to 27 fps with any shader on. Each report
+        // needs the 5 s grace, then a full 10 s window: from 4 s to 14 s, then 18 s to 28 s.
+        assertEquals(listOf(14, 28), FrameDropGuard().runShowing(0..30, shownPerSecond = 25.0))
+    }
+
+    @Test
+    fun `a picture shown at nearly its own rate, or of unknown rate, keeps it`() {
+        assertEquals(emptyList<Int>(), FrameDropGuard().runShowing(0..60, shownPerSecond = 29.5))
+        assertEquals(emptyList<Int>(), FrameDropGuard().runShowing(0..60, shownPerSecond = 20.0, sourceFps = null))
+        // Frames not counted at all (no sound to time them by) say nothing about the GPU.
+        assertEquals(emptyList<Int>(), FrameDropGuard().runShowing(0..60, shownPerSecond = 0.0))
     }
 
     @Test

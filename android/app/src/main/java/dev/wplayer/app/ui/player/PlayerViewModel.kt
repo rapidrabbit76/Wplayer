@@ -569,16 +569,9 @@ class PlayerViewModel @Inject constructor(
     }
 
     /**
-     * Some decoders show the first frames on the zero-copy path and then none,
-     * while the sound plays on or mpv waits. Watches [target] for that and moves
-     * to software decoding on a new engine; the stuck decoder is not released, and
-     * TVs often have only one, so the copy path that would work cannot start now.
-     * It is remembered instead, and later engines start on the copy path.
-     */
-    /**
-     * Steps picture enhancement down while the video output keeps dropping
-     * frames with it: the GPU cannot draw the shaders in time. The lighter
-     * preset is saved, so the next video starts with it.
+     * Steps picture enhancement down while the GPU cannot draw the shaders in
+     * time (see [FrameDropGuard]). The lighter preset is saved, so the next
+     * video starts with it.
      */
     private suspend fun watchFrameDrops(target: EngineSlot) {
         val guard = FrameDropGuard()
@@ -589,7 +582,11 @@ class PlayerViewModel @Inject constructor(
             val watched = screen.lowerEnhancementOnDrops && screen.enhancement.lighter != null &&
                 state.playbackStarted && !state.paused && !state.buffering && !state.seeking && state.videoWidth > 0 &&
                 !inBackground.value && surfaceOwner.value === target.engine
-            if (guard.update(SystemClock.elapsedRealtime() / 1000.0, state.stats.droppedFrames, watched)) {
+            // Shown frames are counted by their A/V sync, so only video with sound has a rate to compare.
+            val withSound = state.tracks.any { it.kind == TrackKind.AUDIO && it.selected }
+            val sourceFps = state.stats.containerFps.takeIf { withSound }
+            val now = SystemClock.elapsedRealtime() / 1000.0
+            if (guard.update(now, state.stats.droppedFrames, target.engine.presentedFrames(), sourceFps, watched)) {
                 Log.w(TAG, "frames keep dropping with ${screen.enhancement}; lowering picture enhancement")
                 updateSettings { it.copy(screen = it.screen.copy(enhancement = it.screen.enhancement.lighter ?: it.screen.enhancement)) }
                 session.update { it.copy(notice = PlayerNotice.ENHANCEMENT_LOWERED) }
@@ -597,6 +594,13 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Some decoders show the first frames on the zero-copy path and then none,
+     * while the sound plays on or mpv waits. Watches [target] for that and moves
+     * to software decoding on a new engine; the stuck decoder is not released, and
+     * TVs often have only one, so the copy path that would work cannot start now.
+     * It is remembered instead, and later engines start on the copy path.
+     */
     private suspend fun watchForFrozenVideo(target: EngineSlot) {
         val detector = FrozenVideoDetector()
         while (true) {
