@@ -118,6 +118,10 @@ data class ScreenSettings(
     val showStats: Boolean = false,
     /** GPU shaders that upscale and sharpen the picture; they only run when the video is enlarged. */
     val enhancement: VideoEnhancement = VideoEnhancement.OFF,
+    /** mpv's own scaler, used without shaders and for what they leave to it. */
+    val upscaler: Upscaler = Upscaler.LANCZOS,
+    /** Step [enhancement] down when the GPU keeps dropping frames with it. */
+    val lowerEnhancementOnDrops: Boolean = true,
     /** Smooth the color banding of compressed gradients (skies, dark scenes). */
     val deband: Boolean = false,
     /** Blend frames to the display's refresh rate so motion does not judder; no new frames are made. */
@@ -134,7 +138,10 @@ data class ScreenSettings(
 enum class VideoEnhancement(val shaders: List<String>) {
     OFF(emptyList()),
 
-    /** AMD FidelityFX Super Resolution 1 when enlarged, AMD CAS sharpening at the video's own size. Light. */
+    /** FSR without chroma upscaling, for TVs and projectors with slow GPUs. CAS alone would only run at the video's own size. */
+    FAST(listOf("FSR.glsl", CONTRAST_ADAPTIVE_SHARPENING)),
+
+    /** [FAST] plus chroma upscaling (CfL), which costs a few more passes. */
     SHARP(listOf(CHROMA_FROM_LUMA, "FSR.glsl", CONTRAST_ADAPTIVE_SHARPENING)),
 
     /** RAVU-Lite-AR, a learned luma doubler lighter than FSRCNNX, when enlarged; CAS at the video's own size. */
@@ -155,6 +162,26 @@ enum class VideoEnhancement(val shaders: List<String>) {
             "Anime4K_Upscale_CNN_x2_S.glsl",
         ),
     ),
+    ;
+
+    /** The next cheaper preset, for a GPU that cannot keep up; null below [FAST]. */
+    val lighter: VideoEnhancement?
+        get() = when (this) {
+            OFF -> null
+            FAST -> OFF
+            SHARP -> FAST
+            LIGHT_DETAIL -> SHARP
+            DETAIL, ANIME -> LIGHT_DETAIL
+        }
+}
+
+/** mpv's built-in scalers ([mpvValue] is its `scale` option), cheapest first. */
+@Serializable
+enum class Upscaler(val mpvValue: String) {
+    BILINEAR("bilinear"),
+    BICUBIC("mitchell"),
+    SPLINE36("spline36"),
+    LANCZOS("lanczos"),
 }
 
 /** Chroma upscaling that predicts color edges from luma (CfL), for half-size chroma (4:2:0). */
