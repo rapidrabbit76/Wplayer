@@ -5,8 +5,11 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.net.Uri
+import android.os.Parcelable
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.wplayer.app.data.model.BrowserSettings
+import dev.wplayer.app.data.model.RepeatMode
 import dev.wplayer.app.ui.player.PlaybackRequest.Companion.writeTo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,6 +86,39 @@ class PlayerEntryTest {
             PlaybackRequest.FromUri(Uri.parse("https://example.com/a.mp4"), "a.mp4"),
             PlaybackRequest.from(delivered(Intent(Intent.ACTION_VIEW, Uri.parse("HTTPS://example.com/a.mp4")), entry)),
         )
+    }
+
+    @Test
+    fun `a file manager's folder list becomes the queue for next and previous`() {
+        val episodes = (1..3).map { Uri.parse("http://127.0.0.1:2121/Anime/ep$it.mkv") }
+        val open = Intent(Intent.ACTION_VIEW).setDataAndType(episodes[1], "video/x-matroska")
+            .putExtra("video_list", (episodes + Uri.parse("smb://nas/share/ep4.mkv")).toTypedArray<Parcelable>())
+            .putExtra("video_list.name", arrayOf("Episode 1", "Episode 2", "Episode 3", "Episode 4"))
+        val request = PlaybackRequest.from(delivered(open, entryFor(open))) as PlaybackRequest.FromUri
+
+        assertEquals("Episode 2", request.title)
+        assertEquals(listOf("Episode 1", "Episode 2", "Episode 3"), request.folder.map { it.name })
+        val queue = QueueOrigin.of(request, BrowserSettings())
+        val next = nextInQueue(request.folder, request.queuePath, RepeatMode.OFF, shuffle = false)!!
+        assertEquals(episodes[2].toString(), next.path)
+        val following = request.sibling(next)
+        assertEquals(PlaybackRequest.FromUri(episodes[2], "Episode 3", request.folder), following)
+        assertEquals(queue, QueueOrigin.of(following, BrowserSettings()))
+        assertEquals(episodes[1].toString(), previousInQueue(request.folder, following.queuePath, RepeatMode.OFF)!!.path)
+    }
+
+    @Test
+    fun `folder lists sent as array lists or without the opened file`() {
+        val episodes = arrayListOf(Uri.parse("http://127.0.0.1:2121/ep1.mp4"), Uri.parse("http://127.0.0.1:2121/ep2.mp4"))
+        val open = Intent(Intent.ACTION_VIEW).setDataAndType(episodes[0], "video/mp4")
+            .putParcelableArrayListExtra("video_list", episodes)
+            .putStringArrayListExtra("video_list.filename", arrayListOf("ep1.mp4", "ep2.mp4"))
+        val entry = entryFor(open)
+
+        assertEquals(listOf("ep1.mp4", "ep2.mp4"), (PlaybackRequest.from(delivered(open, entry)) as PlaybackRequest.FromUri).folder.map { it.name })
+        val unrelated = Intent(open).setDataAndType(Uri.parse("http://127.0.0.1:2121/other.mp4"), "video/mp4")
+        assertEquals(emptyList<Any>(), (PlaybackRequest.from(delivered(unrelated, entry)) as PlaybackRequest.FromUri).folder)
+        assertNull(QueueOrigin.of(PlaybackRequest.from(delivered(unrelated, entry))!!, BrowserSettings()))
     }
 
     @Test

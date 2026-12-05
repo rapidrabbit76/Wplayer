@@ -198,7 +198,7 @@ class PlayerViewModel @Inject constructor(
     private val playback = slot.flatMapLatest { it?.engine?.state ?: flowOf(PlaybackState()) }
 
     val uiState: StateFlow<PlayerUiState> = combine(session, playback, slot, engineError, settings) { session, playback, slot, engineError, settings ->
-        val currentPath = session.request?.storedRef?.path
+        val currentPath = session.request?.queuePath
         val repeat = settings.playback.repeat
         PlayerUiState(
             title = session.request?.title.orEmpty(),
@@ -401,7 +401,8 @@ class PlayerViewModel @Inject constructor(
         }
         loadQueue(newRequest)
         newRequest.storedRef?.let { ref -> applicationScope.launch { history.recordPlayed(ref) } }
-        if (newRequest is PlaybackRequest.FromUri) showDisplayName(newRequest)
+        // A listed file keeps the name the other app gave it.
+        if (newRequest is PlaybackRequest.FromUri && newRequest.folder.isEmpty()) showDisplayName(newRequest)
         load(current, newRequest)
     }
 
@@ -712,6 +713,7 @@ class PlayerViewModel @Inject constructor(
                 when (origin) {
                     is QueueOrigin.Folder -> browserRepository.playableFiles(origin.sourceKey, origin.folder, origin.browser)
                     is QueueOrigin.Playlist -> playlistRepository.playableItems(origin.playlistId)
+                    is QueueOrigin.External -> origin.files
                 }
             }
                 .onSuccess { files ->
@@ -758,7 +760,11 @@ class PlayerViewModel @Inject constructor(
         val queue = when (val request = session.value.request) {
             is PlaybackRequest.FromSource -> request.queue
             is PlaybackRequest.FromLink -> request.playlist ?: return
-            is PlaybackRequest.FromUri, null -> return
+            is PlaybackRequest.FromUri -> {
+                if (request.folder.isNotEmpty()) open(request.sibling(ref))
+                return
+            }
+            null -> return
         }
         open(ref.toPlaybackRequest(queue))
     }
