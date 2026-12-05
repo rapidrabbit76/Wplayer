@@ -136,6 +136,9 @@ class MpvEngine(config: PlayerConfig) : AutoCloseable {
      */
     fun presentedFrames(): Long = runCatching { player.presentedFrames().toLong() }.getOrDefault(0)
 
+    /** GPU milliseconds per newly decoded frame; null when the GPU cannot be timed. Waits for the core, so call it off the main thread. */
+    fun gpuFrameMillis(): Double? = runCatching { player.gpuFrameMillis() }.getOrNull()
+
     /** Reports [PlaybackStats] while [enabled]; they change often, so only for the stats overlay. */
     fun observeStats(enabled: Boolean) = post { player.observeStats(enabled) }
 

@@ -7,6 +7,7 @@ import dev.wplayer.core.ffi.Track
 data class PlaybackStats(
     val fps: Double? = null,
     val containerFps: Double? = null,
+    /** Frames the video output skipped; reported even with the overlay hidden. */
     val droppedFrames: Long = 0,
     val decoderDroppedFrames: Long = 0,
     val videoBitrate: Double? = null,

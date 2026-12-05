@@ -72,16 +72,18 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Something the player wants the user to know, shown briefly over the video. */
-enum class PlayerNotice { SOFTWARE_FALLBACK, DECODER_FALLBACK }
+enum class PlayerNotice { SOFTWARE_FALLBACK, DECODER_FALLBACK, ENHANCEMENT_LOWERED }
 
 data class PlayerUiState(
     val title: String = "",
@@ -269,6 +271,23 @@ class PlayerViewModel @Inject constructor(
     /** Shown above the seek bar (or the seek gesture readout) while seeking. */
     val seekPreview: StateFlow<SeekPreviewFrame?> = _seekPreview.asStateFlow()
 
+    /** GPU milliseconds per frame for the stats overlay, while it is shown; null when the device cannot time its GPU. */
+    val gpuFrameMillis: StateFlow<Double?> =
+        combine(settings.map { it.screen.showStats }.distinctUntilChanged(), slot.map { it?.engine }.distinctUntilChanged()) { show, engine ->
+            engine.takeIf { show }
+        }.flatMapLatest { engine ->
+            if (engine == null) {
+                flowOf<Double?>(null)
+            } else {
+                flow {
+                    while (true) {
+                        emit(withContext(Dispatchers.IO) { engine.gpuFrameMillis() })
+                        delay(GPU_TIME_POLL_MS)
+                    }
+                }
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /**
      * AI subtitles for the file being played. While they are being made, the
      * player reloads them as lines arrive.
@@ -316,6 +335,10 @@ class PlayerViewModel @Inject constructor(
         }
         viewModelScope.launch {
             slot.collectLatest { target -> if (target != null && target.path in WATCHED_PATHS) watchForFrozenVideo(target) }
+        }
+        // Shaders never run on direct output, where the decoder draws the picture itself.
+        viewModelScope.launch {
+            slot.collectLatest { target -> if (target != null && target.path != VideoPath.DIRECT) watchFrameDrops(target) }
         }
         // Settings changed while playing apply at once; a new engine starts with them.
         viewModelScope.launch {
@@ -552,6 +575,28 @@ class PlayerViewModel @Inject constructor(
      * TVs often have only one, so the copy path that would work cannot start now.
      * It is remembered instead, and later engines start on the copy path.
      */
+    /**
+     * Steps picture enhancement down while the video output keeps dropping
+     * frames with it: the GPU cannot draw the shaders in time. The lighter
+     * preset is saved, so the next video starts with it.
+     */
+    private suspend fun watchFrameDrops(target: EngineSlot) {
+        val guard = FrameDropGuard()
+        while (true) {
+            delay(FRAME_DROP_CHECK_MS)
+            val screen = settings.value.screen
+            val state = target.engine.state.value
+            val watched = screen.lowerEnhancementOnDrops && screen.enhancement.lighter != null &&
+                state.playbackStarted && !state.paused && !state.buffering && !state.seeking && state.videoWidth > 0 &&
+                !inBackground.value && surfaceOwner.value === target.engine
+            if (guard.update(SystemClock.elapsedRealtime() / 1000.0, state.stats.droppedFrames, watched)) {
+                Log.w(TAG, "frames keep dropping with ${screen.enhancement}; lowering picture enhancement")
+                updateSettings { it.copy(screen = it.screen.copy(enhancement = it.screen.enhancement.lighter ?: it.screen.enhancement)) }
+                session.update { it.copy(notice = PlayerNotice.ENHANCEMENT_LOWERED) }
+            }
+        }
+    }
+
     private suspend fun watchForFrozenVideo(target: EngineSlot) {
         val detector = FrozenVideoDetector()
         while (true) {
@@ -1111,6 +1156,8 @@ class PlayerViewModel @Inject constructor(
         const val POSITION_SAVE_INTERVAL_MS = 15_000L
         const val DECODER_STALL_TIMEOUT_MS = 10_000L
         const val FROZEN_VIDEO_CHECK_MS = 1_000L
+        const val FRAME_DROP_CHECK_MS = 1_000L
+        const val GPU_TIME_POLL_MS = 1_000L
         val WATCHED_PATHS = setOf(VideoPath.ZERO_COPY, VideoPath.COPY)
         const val DUCK_VOLUME = 0.3
         const val RESTART_THRESHOLD_SECONDS = 30.0

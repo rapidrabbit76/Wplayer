@@ -73,6 +73,7 @@ import dev.wplayer.app.data.model.VerticalSwipeAction
 import dev.wplayer.app.ui.common.isTelevision
 import dev.wplayer.app.ui.common.message
 import dev.wplayer.app.ui.settings.SubtitleFontRow
+import dev.wplayer.app.ui.settings.label
 import dev.wplayer.core.ffi.TrackKind
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -108,6 +109,7 @@ fun PlayerScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val seekPreview by viewModel.seekPreview.collectAsStateWithLifecycle()
     val subtitlePlacement by viewModel.subtitlePlacement.collectAsStateWithLifecycle()
+    val gpuFrameMillis by viewModel.gpuFrameMillis.collectAsStateWithLifecycle()
     var controlsVisible by rememberSaveable { mutableStateOf(true) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(PlayerSheet.NONE) }
@@ -507,7 +509,13 @@ fun PlayerScreen(
                     if (settings.screen.showStats) {
                         // In the corner, moving below the top bar while the controls show.
                         val top = if (controlsVisible && !locked) 80.dp else 8.dp
-                        StatsOverlay(state.playback, Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = top))
+                        StatsOverlay(
+                            state.playback,
+                            enhancement = stringResource(settings.screen.enhancement.label),
+                            upscaler = stringResource(settings.screen.upscaler.label),
+                            gpuFrameMillis = gpuFrameMillis,
+                            modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = top),
+                        )
                     }
 
                     StepSeekIndicator(stepBurst, Modifier.fillMaxSize())
@@ -528,12 +536,12 @@ fun PlayerScreen(
 
                     state.notice?.let { notice ->
                         Text(
-                            text = stringResource(
-                                when (notice) {
-                                    PlayerNotice.SOFTWARE_FALLBACK -> R.string.player_software_fallback
-                                    PlayerNotice.DECODER_FALLBACK -> R.string.player_decoder_fallback
-                                },
-                            ),
+                            text = when (notice) {
+                                PlayerNotice.SOFTWARE_FALLBACK -> stringResource(R.string.player_software_fallback)
+                                PlayerNotice.DECODER_FALLBACK -> stringResource(R.string.player_decoder_fallback)
+                                PlayerNotice.ENHANCEMENT_LOWERED ->
+                                    stringResource(R.string.player_enhancement_lowered, stringResource(settings.screen.enhancement.label))
+                            },
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier

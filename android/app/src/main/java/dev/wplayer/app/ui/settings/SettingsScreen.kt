@@ -62,6 +62,7 @@ import dev.wplayer.app.data.model.SubtitleSettings
 import dev.wplayer.app.data.model.ThemeMode
 import dev.wplayer.app.data.model.TranscriptionSettings
 import dev.wplayer.app.data.model.VerticalSwipeAction
+import dev.wplayer.app.data.model.Upscaler
 import dev.wplayer.app.data.model.VideoEnhancement
 import dev.wplayer.app.data.model.WhisperModel
 import dev.wplayer.app.data.transcription.ModelStatus
@@ -465,6 +466,16 @@ private fun LazyListScope.screenSection(settings: AppSettings, onUpdate: ((AppSe
         }
     }
     item {
+        ChoiceRow(R.string.settings_upscaler, Upscaler.entries, screen.upscaler, { stringResource(it.label) }) { upscaler ->
+            update { it.copy(upscaler = upscaler) }
+        }
+    }
+    item {
+        SwitchRow(R.string.settings_lower_enhancement, screen.lowerEnhancementOnDrops, R.string.settings_lower_enhancement_hint) { on ->
+            update { it.copy(lowerEnhancementOnDrops = on) }
+        }
+    }
+    item {
         SwitchRow(R.string.settings_deband, screen.deband, R.string.settings_deband_hint) { on -> update { it.copy(deband = on) } }
     }
     item {
@@ -820,9 +831,18 @@ private val SeekPrecision.label: Int
         SeekPrecision.ACCURATE -> R.string.seek_accurate
     }
 
-private val VideoEnhancement.label: Int
+internal val Upscaler.label: Int
+    get() = when (this) {
+        Upscaler.BILINEAR -> R.string.upscaler_bilinear
+        Upscaler.BICUBIC -> R.string.upscaler_bicubic
+        Upscaler.SPLINE36 -> R.string.upscaler_spline36
+        Upscaler.LANCZOS -> R.string.upscaler_lanczos
+    }
+
+internal val VideoEnhancement.label: Int
     get() = when (this) {
         VideoEnhancement.OFF -> R.string.enhancement_off
+        VideoEnhancement.FAST -> R.string.enhancement_fast
         VideoEnhancement.SHARP -> R.string.enhancement_sharp
         VideoEnhancement.LIGHT_DETAIL -> R.string.enhancement_light_detail
         VideoEnhancement.DETAIL -> R.string.enhancement_detail

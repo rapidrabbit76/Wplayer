@@ -5,6 +5,7 @@
 
 pub(crate) mod audio;
 mod ffi;
+mod passes;
 mod preview;
 mod stream;
 mod thumbnail;
@@ -110,13 +111,15 @@ const OBSERVED: &[(&CStr, c_int)] = &[
     // Delivered as JSON in the event itself: calling back into mpv from the
     // event thread would block it whenever the core is busy.
     (c"track-list", MPV_FORMAT_STRING),
+    // Frames the video output had to skip, watched to lower picture enhancement
+    // that the GPU cannot keep up with. It changes only when frames drop.
+    (c"frame-drop-count", MPV_FORMAT_INT64),
 ];
 
 /// Playback statistics, observed only while the stats overlay is shown:
 /// several of them change many times a second.
 const STATS: &[(&CStr, c_int)] = &[
     (c"estimated-vf-fps", MPV_FORMAT_DOUBLE),
-    (c"frame-drop-count", MPV_FORMAT_INT64),
     (c"decoder-frame-drop-count", MPV_FORMAT_INT64),
     (c"video-bitrate", MPV_FORMAT_DOUBLE),
     (c"audio-bitrate", MPV_FORMAT_DOUBLE),
@@ -429,6 +432,14 @@ impl Player {
 
     pub fn get_property(&self, name: String) -> Option<String> {
         self.mpv.get_string(&name)
+    }
+
+    /// GPU milliseconds per newly decoded frame (see [passes::fresh_frame_millis]);
+    /// None when the device cannot time its GPU.
+    pub fn gpu_frame_millis(&self) -> Option<f64> {
+        self.mpv
+            .get_string("vo-passes")
+            .and_then(|json| passes::fresh_frame_millis(&json))
     }
 
     /// Roughly how many video frames have been shown so far. It stops

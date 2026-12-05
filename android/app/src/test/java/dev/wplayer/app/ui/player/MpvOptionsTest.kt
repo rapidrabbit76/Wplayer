@@ -8,6 +8,7 @@ import dev.wplayer.app.data.model.ScreenSettings
 import dev.wplayer.app.data.model.SubtitleColor
 import dev.wplayer.app.data.model.SubtitleFont
 import dev.wplayer.app.data.model.SubtitleSettings
+import dev.wplayer.app.data.model.Upscaler
 import dev.wplayer.app.data.model.VideoEnhancement
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -75,11 +76,21 @@ class MpvOptionsTest {
         val anime = mpvOptions(AppSettings(screen = ScreenSettings(enhancement = VideoEnhancement.ANIME)), shaderDirectory = "/s")
         assertEquals(7, anime.getValue("glsl-shaders").split(':').size)
         assertEquals("", mpvOptions(AppSettings())["glsl-shaders"])
+        val fast = mpvOptions(AppSettings(screen = ScreenSettings(enhancement = VideoEnhancement.FAST)), shaderDirectory = "/s")
+        assertEquals("/s/FSR.glsl:/s/CAS.glsl", fast["glsl-shaders"])
 
         val smooth = AppSettings(screen = ScreenSettings(smoothMotion = true))
         assertEquals("display-resample", mpvOptions(smooth, displayFps = 144f)["video-sync"])
         assertEquals("144.0", mpvOptions(smooth, displayFps = 144f)["display-fps-override"])
         assertEquals("audio", mpvOptions(smooth, displayFps = null)["video-sync"])
         assertEquals("no", mpvOptions(AppSettings(), displayFps = 144f)["interpolation"])
+    }
+
+    @Test
+    fun `the upscaler setting picks mpv's built-in scaler, lanczos as before`() {
+        assertEquals("lanczos", mpvOptions(AppSettings())["scale"])
+        assertEquals("bilinear", mpvOptions(AppSettings(screen = ScreenSettings(upscaler = Upscaler.BILINEAR)))["scale"])
+        assertEquals("mitchell", mpvOptions(AppSettings(screen = ScreenSettings(upscaler = Upscaler.BICUBIC)))["scale"])
+        assertEquals("spline36", mpvOptions(AppSettings(screen = ScreenSettings(upscaler = Upscaler.SPLINE36)))["scale"])
     }
 }

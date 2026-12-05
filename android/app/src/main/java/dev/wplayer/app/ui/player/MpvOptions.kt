@@ -53,6 +53,7 @@ fun mpvOptions(
     val screen = settings.screen
     // A path list: ':' separates entries on Android, as on any Unix.
     put("glsl-shaders", screen.enhancement.shaders.joinToString(":") { "$shaderDirectory/$it" })
+    put("scale", screen.upscaler.mpvValue)
     put("deband", yesNo(screen.deband))
     val smooth = screen.smoothMotion && displayFps != null && displayFps > 0
     // mpv cannot read the refresh rate on Android; resampling to the display needs it.
