@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.wplayer.app.R
 import dev.wplayer.app.data.model.AppSettings
 import dev.wplayer.app.data.model.AspectRatio
+import dev.wplayer.app.data.model.RenderResolution
 import dev.wplayer.app.data.model.ScaleMode
 import dev.wplayer.app.data.model.CenterDoubleTapAction
 import dev.wplayer.app.data.model.SUBTITLE_POSITION_RANGE
@@ -110,6 +111,7 @@ fun PlayerScreen(
     val seekPreview by viewModel.seekPreview.collectAsStateWithLifecycle()
     val subtitlePlacement by viewModel.subtitlePlacement.collectAsStateWithLifecycle()
     val gpuFrameMillis by viewModel.gpuFrameMillis.collectAsStateWithLifecycle()
+    val surfaceSize by viewModel.surfaceSize.collectAsStateWithLifecycle()
     var controlsVisible by rememberSaveable { mutableStateOf(true) }
     var locked by rememberSaveable { mutableStateOf(false) }
     var sheet by rememberSaveable { mutableStateOf(PlayerSheet.NONE) }
@@ -468,6 +470,8 @@ fun PlayerScreen(
             VideoSurface(
                 viewModel = viewModel,
                 frameRate = displayFrameRateFor(playback.stats.containerFps, settings.screen.smoothMotion),
+                // The decoder draws direct output itself, at its own size.
+                renderResolution = if (state.directOutput) RenderResolution.FULL else settings.screen.renderResolution,
                 modifier = Modifier
                     .then(if (state.directOutput || state.scale == ScaleMode.STRETCH) Modifier.videoSurfaceSize(videoAspect, state.scale, state.zoom) else Modifier.fillMaxSize())
                     .onGloballyPositioned { onVideoBoundsChanged(it.boundsInWindow().roundToIntRect().toAndroidRect()) },
@@ -515,6 +519,7 @@ fun PlayerScreen(
                             upscaler = stringResource(settings.screen.upscaler.label),
                             lowPowerRendering = settings.screen.lowPowerRendering,
                             gpuFrameMillis = gpuFrameMillis,
+                            renderSize = surfaceSize,
                             modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = top),
                         )
                     }
@@ -737,12 +742,18 @@ private fun Modifier.videoSurfaceSize(aspect: Float?, scale: ScaleMode, zoom: Fl
     layout(width, height) { placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2) }
 }
 
-/** A [SurfaceView] whose lifecycle is forwarded to the player, asking the display for [frameRate] (0 for none). */
+/**
+ * A [SurfaceView] whose lifecycle is forwarded to the player, asking the display for [frameRate] (0 for none)
+ * and drawn at [renderResolution].
+ */
 @Composable
-private fun VideoSurface(viewModel: PlayerViewModel, frameRate: Float, modifier: Modifier) {
+private fun VideoSurface(viewModel: PlayerViewModel, frameRate: Float, renderResolution: RenderResolution, modifier: Modifier) {
     AndroidView(
         modifier = modifier,
-        update = { it.frameRate = frameRate },
+        update = {
+            it.frameRate = frameRate
+            it.renderResolution = renderResolution
+        },
         factory = { context ->
             VideoSurfaceView(context).apply {
                 holder.addCallback(
@@ -768,8 +779,28 @@ private fun VideoSurface(viewModel: PlayerViewModel, frameRate: Float, modifier:
  * displays otherwise idle at 60 Hz during playback, since nothing touches the
  * screen, and drop half of a 120 fps video. Only seamless switches, so TVs that
  * blank the screen to change modes stay put.
+ *
+ * With a lower [renderResolution] the surface's buffer is smaller than the view
+ * and the system scales it up, so mpv draws fewer pixels (see [renderSize]).
  */
 private class VideoSurfaceView(context: Context) : SurfaceView(context) {
+    var renderResolution = RenderResolution.FULL
+        set(value) {
+            if (field == value) return
+            field = value
+            applyRenderSize()
+        }
+
+    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight)
+        applyRenderSize()
+    }
+
+    private fun applyRenderSize() {
+        val size = renderSize(width, height, renderResolution)
+        if (size == null) holder.setSizeFromLayout() else holder.setFixedSize(size.width, size.height)
+    }
+
     var frameRate = 0f
         set(value) {
             if (field == value) return

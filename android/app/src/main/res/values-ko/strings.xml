@@ -388,6 +388,9 @@
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos (가장 선명)</string>
+    <string name="settings_render_resolution">렌더링 해상도</string>
+    <string name="settings_render_resolution_hint">영상을 더 낮은 해상도로 그리고 화면 크기로 늘리는 일은 기기에 맡겨, 성능이 낮은 GPU가 그릴 양을 줄입니다. 영상과 자막이 조금 부드러워집니다. 화면 해상도 이상을 고르거나 직접 영상 출력을 쓰면 효과가 없습니다.</string>
+    <string name="render_resolution_full">전체</string>
     <string name="settings_low_power_rendering">저전력 렌더링</string>
     <string name="settings_low_power_rendering_hint">디더링과 감마 보정 스케일링 같은 추가 렌더링 단계를 생략해, 성능이 낮은 GPU가 화질 향상에 쓸 여유를 더 확보합니다. 작업량을 가장 줄이려면 Bilinear 확대 방식과 함께 사용하세요.</string>
     <string name="settings_lower_enhancement">프레임이 빠지면 화질 향상 낮추기</string>
@@ -437,6 +440,7 @@
     <string name="stats_low_power_on">켜짐</string>
     <string name="stats_low_power_off">꺼짐</string>
     <string name="stats_gpu">GPU 프레임당 %1$s ms</string>
+    <string name="stats_render">렌더링 %1$d×%2$d</string>
     <string name="settings_dynamic_color">배경화면 색 사용</string>
     <string name="settings_dynamic_color_hint">앱의 파란색 대신 기기 배경화면에서 뽑은 색을 씁니다.</string>
     <string name="browser_view_list">목록으로 보기</string>

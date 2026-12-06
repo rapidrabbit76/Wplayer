@@ -62,6 +62,7 @@ import dev.wplayer.app.data.model.SubtitleSettings
 import dev.wplayer.app.data.model.ThemeMode
 import dev.wplayer.app.data.model.TranscriptionSettings
 import dev.wplayer.app.data.model.VerticalSwipeAction
+import dev.wplayer.app.data.model.RenderResolution
 import dev.wplayer.app.data.model.Upscaler
 import dev.wplayer.app.data.model.VideoEnhancement
 import dev.wplayer.app.data.model.WhisperModel
@@ -471,6 +472,15 @@ private fun LazyListScope.screenSection(settings: AppSettings, onUpdate: ((AppSe
         }
     }
     item {
+        PickerRow(
+            R.string.settings_render_resolution,
+            RenderResolution.entries,
+            screen.renderResolution,
+            { it.label() },
+            R.string.settings_render_resolution_hint,
+        ) { resolution -> update { it.copy(renderResolution = resolution) } }
+    }
+    item {
         SwitchRow(R.string.settings_low_power_rendering, screen.lowPowerRendering, R.string.settings_low_power_rendering_hint) { on ->
             update { it.copy(lowPowerRendering = on) }
         }
@@ -835,6 +845,10 @@ private val SeekPrecision.label: Int
         SeekPrecision.FAST -> R.string.seek_fast
         SeekPrecision.ACCURATE -> R.string.seek_accurate
     }
+
+/** "Full", or the short side in the usual video notation, such as 720p. */
+@Composable
+private fun RenderResolution.label(): String = shortSide?.let { "${it}p" } ?: stringResource(R.string.render_resolution_full)
 
 internal val Upscaler.label: Int
     get() = when (this) {
