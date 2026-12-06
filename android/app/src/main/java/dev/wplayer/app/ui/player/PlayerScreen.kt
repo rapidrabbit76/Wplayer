@@ -77,6 +77,7 @@ import dev.wplayer.app.ui.settings.SubtitleFontRow
 import dev.wplayer.app.ui.settings.label
 import dev.wplayer.core.ffi.TrackKind
 import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -797,7 +798,9 @@ private class VideoSurfaceView(context: Context) : SurfaceView(context) {
     }
 
     private fun applyRenderSize() {
-        val size = renderSize(width, height, renderResolution)
+        // The player fills its window; in stretch mode this view is that size times the zoom.
+        val window = rootView
+        val size = renderSize(width, height, min(window.width, window.height), renderResolution)
         if (size == null) holder.setSizeFromLayout() else holder.setFixedSize(size.width, size.height)
     }
 
