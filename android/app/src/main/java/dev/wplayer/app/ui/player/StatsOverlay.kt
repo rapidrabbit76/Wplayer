@@ -10,13 +10,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.wplayer.app.R
 import dev.wplayer.core.player.PlaybackState
 
 /** Playback numbers over the video, for checking decoding and network on a device. */
 @Composable
-fun StatsOverlay(playback: PlaybackState, enhancement: String, upscaler: String, lowPowerRendering: Boolean, gpuFrameMillis: Double?, modifier: Modifier = Modifier) {
+fun StatsOverlay(
+    playback: PlaybackState,
+    enhancement: String,
+    upscaler: String,
+    lowPowerRendering: Boolean,
+    gpuFrameMillis: Double?,
+    renderSize: IntSize?,
+    modifier: Modifier = Modifier,
+) {
     val stats = playback.stats
     val decoder = playback.hardwareDecoder?.let { stringResource(R.string.player_hwdec, it) } ?: stringResource(R.string.player_swdec)
     val hdr = when (stats.gamma) {
@@ -39,6 +48,7 @@ fun StatsOverlay(playback: PlaybackState, enhancement: String, upscaler: String,
             stats.decoderDroppedFrames,
         ),
         stringResource(R.string.stats_gpu, gpuFrameMillis?.let { "%.1f".format(it) } ?: "-"),
+        renderSize?.let { stringResource(R.string.stats_render, it.width, it.height) },
         stringResource(
             R.string.stats_enhancement,
             enhancement,

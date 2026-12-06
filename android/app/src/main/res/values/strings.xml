@@ -393,6 +393,9 @@
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos (sharpest)</string>
+    <string name="settings_render_resolution">Render resolution</string>
+    <string name="settings_render_resolution_hint">Draws the video at a lower resolution and lets the device scale it up, so weak GPUs have less to draw. The picture and subtitles get a little softer. Has no effect at or above the screen\'s own resolution, or with direct video output.</string>
+    <string name="render_resolution_full">Full</string>
     <string name="settings_low_power_rendering">Low-power rendering</string>
     <string name="settings_low_power_rendering_hint">Skips extra rendering steps such as dithering and gamma-aware scaling, so weak GPUs have more time for picture enhancement. Pair it with the Bilinear upscaler for the least work.</string>
     <string name="settings_lower_enhancement">Lower enhancement when frames drop</string>
@@ -444,6 +447,7 @@
     <string name="stats_low_power_on">on</string>
     <string name="stats_low_power_off">off</string>
     <string name="stats_gpu">GPU %1$s ms per frame</string>
+    <string name="stats_render">Render %1$d×%2$d</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_dynamic_color_hint">Uses colors taken from your wallpaper instead of the app\'s blue.</string>
     <string name="browser_view_list">List view</string>
