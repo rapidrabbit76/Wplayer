@@ -471,6 +471,11 @@ private fun LazyListScope.screenSection(settings: AppSettings, onUpdate: ((AppSe
         }
     }
     item {
+        SwitchRow(R.string.settings_low_power_rendering, screen.lowPowerRendering, R.string.settings_low_power_rendering_hint) { on ->
+            update { it.copy(lowPowerRendering = on) }
+        }
+    }
+    item {
         SwitchRow(R.string.settings_lower_enhancement, screen.lowerEnhancementOnDrops, R.string.settings_lower_enhancement_hint) { on ->
             update { it.copy(lowerEnhancementOnDrops = on) }
         }

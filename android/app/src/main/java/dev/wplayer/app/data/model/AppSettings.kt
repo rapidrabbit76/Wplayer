@@ -120,6 +120,8 @@ data class ScreenSettings(
     val enhancement: VideoEnhancement = VideoEnhancement.OFF,
     /** mpv's own scaler, used without shaders and for what they leave to it. */
     val upscaler: Upscaler = Upscaler.LANCZOS,
+    /** Skip mpv's costlier default rendering steps (dithering, gamma-aware scaling) to free GPU time. */
+    val lowPowerRendering: Boolean = false,
     /** Step [enhancement] down when the GPU keeps dropping frames with it. */
     val lowerEnhancementOnDrops: Boolean = true,
     /** Smooth the color banding of compressed gradients (skies, dark scenes). */

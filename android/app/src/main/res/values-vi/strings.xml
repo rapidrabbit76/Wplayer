@@ -375,6 +375,8 @@ Tệp được lưu vào thư mục %1$s và có thể tìm thấy trong Bộ nh
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos (sắc nét nhất)</string>
+    <string name="settings_low_power_rendering">Kết xuất tiết kiệm điện</string>
+    <string name="settings_low_power_rendering_hint">Bỏ qua các bước kết xuất bổ sung như dithering và phóng to theo gamma, giúp GPU yếu có thêm thời gian cho việc nâng cao chất lượng hình ảnh. Kết hợp với thuật toán phóng to Bilinear để giảm tải nhiều nhất.</string>
     <string name="settings_lower_enhancement">Giảm tăng cường hình ảnh khi rớt khung hình</string>
     <string name="settings_lower_enhancement_hint">Nếu GPU liên tục bỏ khung hình khi bật tăng cường hình ảnh, ứng dụng sẽ chuyển sang mức nhẹ hơn và thông báo.</string>
     <string name="ai_channel">Tác vụ AI</string>

@@ -54,6 +54,16 @@ fun mpvOptions(
     // A path list: ':' separates entries on Android, as on any Unix.
     put("glsl-shaders", screen.enhancement.shaders.joinToString(":") { "$shaderDirectory/$it" })
     put("scale", screen.upscaler.mpvValue)
+    // The first group is mpv's builtin [fast] profile without `scale`, which the upscaler owns;
+    // the second is mpv v0.41's default for each key, so turning this off restores it.
+    val lowPower = screen.lowPowerRendering
+    put("dscale", if (lowPower) "bilinear" else "hermite")
+    put("dither", if (lowPower) "no" else "fruit")
+    put("correct-downscaling", yesNo(!lowPower))
+    put("linear-downscaling", yesNo(!lowPower))
+    put("sigmoid-upscaling", yesNo(!lowPower))
+    put("hdr-compute-peak", if (lowPower) "no" else "auto")
+    put("allow-delayed-peak-detect", yesNo(lowPower))
     put("deband", yesNo(screen.deband))
     val smooth = screen.smoothMotion && displayFps != null && displayFps > 0
     // mpv cannot read the refresh rate on Android; resampling to the display needs it.

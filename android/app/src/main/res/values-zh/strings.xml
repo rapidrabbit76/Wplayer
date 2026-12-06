@@ -374,6 +374,8 @@
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos（最锐利）</string>
+    <string name="settings_low_power_rendering">低功耗渲染</string>
+    <string name="settings_low_power_rendering_hint">跳过抖动和伽马感知缩放等额外的渲染步骤，让性能较弱的 GPU 有更多余力用于画质增强。搭配 Bilinear 缩放算法可将运算量降到最低。</string>
     <string name="settings_lower_enhancement">掉帧时降低画质增强</string>
     <string name="settings_lower_enhancement_hint">开启画质增强后，如果 GPU 持续丢帧，会切换到更轻的档位并给出提示。</string>
     <string name="ai_channel">AI 任务</string>

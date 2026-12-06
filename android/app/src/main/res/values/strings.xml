@@ -392,6 +392,8 @@
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos (sharpest)</string>
+    <string name="settings_low_power_rendering">Low-power rendering</string>
+    <string name="settings_low_power_rendering_hint">Skips extra rendering steps such as dithering and gamma-aware scaling, so weak GPUs have more time for picture enhancement. Pair it with the Bilinear upscaler for the least work.</string>
     <string name="settings_lower_enhancement">Lower enhancement when frames drop</string>
     <string name="settings_lower_enhancement_hint">If the GPU keeps skipping frames with picture enhancement on, switch to a lighter preset and say so.</string>
     <string name="ai_channel">AI tasks</string>

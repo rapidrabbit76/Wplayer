@@ -93,4 +93,38 @@ class MpvOptionsTest {
         assertEquals("mitchell", mpvOptions(AppSettings(screen = ScreenSettings(upscaler = Upscaler.BICUBIC)))["scale"])
         assertEquals("spline36", mpvOptions(AppSettings(screen = ScreenSettings(upscaler = Upscaler.SPLINE36)))["scale"])
     }
+
+    @Test
+    fun `low-power rendering applies mpv's fast profile, and off restores mpv's defaults`() {
+        val fastValues = mapOf(
+            "dscale" to "bilinear",
+            "dither" to "no",
+            "correct-downscaling" to "no",
+            "linear-downscaling" to "no",
+            "sigmoid-upscaling" to "no",
+            "hdr-compute-peak" to "no",
+            "allow-delayed-peak-detect" to "yes",
+        )
+        val mpvDefaults = mapOf(
+            "dscale" to "hermite",
+            "dither" to "fruit",
+            "correct-downscaling" to "yes",
+            "linear-downscaling" to "yes",
+            "sigmoid-upscaling" to "yes",
+            "hdr-compute-peak" to "auto",
+            "allow-delayed-peak-detect" to "no",
+        )
+        val on = mpvOptions(AppSettings(screen = ScreenSettings(lowPowerRendering = true)))
+        val off = mpvOptions(AppSettings())
+        fastValues.forEach { (key, value) -> assertEquals(key, value, on[key]) }
+        mpvDefaults.forEach { (key, value) -> assertEquals(key, value, off[key]) }
+    }
+
+    @Test
+    fun `low-power rendering leaves the upscaler alone`() {
+        val onWithDefault = mpvOptions(AppSettings(screen = ScreenSettings(lowPowerRendering = true)))
+        assertEquals("lanczos", onWithDefault["scale"])
+        val onWithBicubic = mpvOptions(AppSettings(screen = ScreenSettings(lowPowerRendering = true, upscaler = Upscaler.BICUBIC)))
+        assertEquals("mitchell", onWithBicubic["scale"])
+    }
 }
