@@ -16,7 +16,7 @@ import dev.wplayer.core.player.PlaybackState
 
 /** Playback numbers over the video, for checking decoding and network on a device. */
 @Composable
-fun StatsOverlay(playback: PlaybackState, enhancement: String, upscaler: String, gpuFrameMillis: Double?, modifier: Modifier = Modifier) {
+fun StatsOverlay(playback: PlaybackState, enhancement: String, upscaler: String, lowPowerRendering: Boolean, gpuFrameMillis: Double?, modifier: Modifier = Modifier) {
     val stats = playback.stats
     val decoder = playback.hardwareDecoder?.let { stringResource(R.string.player_hwdec, it) } ?: stringResource(R.string.player_swdec)
     val hdr = when (stats.gamma) {
@@ -39,7 +39,12 @@ fun StatsOverlay(playback: PlaybackState, enhancement: String, upscaler: String,
             stats.decoderDroppedFrames,
         ),
         stringResource(R.string.stats_gpu, gpuFrameMillis?.let { "%.1f".format(it) } ?: "-"),
-        stringResource(R.string.stats_enhancement, enhancement, upscaler),
+        stringResource(
+            R.string.stats_enhancement,
+            enhancement,
+            upscaler,
+            stringResource(if (lowPowerRendering) R.string.stats_low_power_on else R.string.stats_low_power_off),
+        ),
         stringResource(
             R.string.stats_bitrate,
             stats.videoBitrate?.let(::megabits) ?: "-",

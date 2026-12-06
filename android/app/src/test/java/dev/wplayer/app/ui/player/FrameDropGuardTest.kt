@@ -1,6 +1,9 @@
 package dev.wplayer.app.ui.player
 
+import dev.wplayer.app.data.model.ScreenSettings
+import dev.wplayer.app.data.model.Upscaler
 import dev.wplayer.app.data.model.VideoEnhancement
+import dev.wplayer.app.data.model.lowered
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -67,5 +70,22 @@ class FrameDropGuardTest {
             steps,
         )
         assertEquals(VideoEnhancement.LIGHT_DETAIL, VideoEnhancement.DETAIL.lighter)
+    }
+
+    @Test
+    fun `lowering turns on low-power rendering before it takes a preset away`() {
+        val start = ScreenSettings(enhancement = VideoEnhancement.SHARP, upscaler = Upscaler.SPLINE36)
+        val steps = generateSequence(start) { it.lowered() }.toList()
+        assertEquals(
+            listOf(
+                start,
+                start.copy(lowPowerRendering = true),
+                start.copy(lowPowerRendering = true, enhancement = VideoEnhancement.FAST),
+                start.copy(lowPowerRendering = true, enhancement = VideoEnhancement.OFF),
+            ),
+            steps,
+        )
+        // Without shaders there is nothing to make room for.
+        assertEquals(null, ScreenSettings(enhancement = VideoEnhancement.OFF).lowered())
     }
 }

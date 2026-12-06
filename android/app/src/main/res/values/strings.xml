@@ -123,6 +123,7 @@
     <string name="error_other">An unknown error occurred.</string>
     <string name="player_software_fallback">The hardware decoder stopped responding; playing with software decoding.</string>
     <string name="player_decoder_fallback">The picture stopped with the faster hardware decoding. Playing with software decoding now; the next video starts in a compatible mode.</string>
+    <string name="player_low_power_enabled">Frames kept dropping, so low-power rendering is now on. Change it in Settings → Screen.</string>
     <string name="player_enhancement_lowered">Frames kept dropping, so picture enhancement is now %1$s. Change it in Settings → Screen.</string>
     <!-- Common actions -->
     <string name="action_cancel">Cancel</string>
@@ -395,7 +396,7 @@
     <string name="settings_low_power_rendering">Low-power rendering</string>
     <string name="settings_low_power_rendering_hint">Skips extra rendering steps such as dithering and gamma-aware scaling, so weak GPUs have more time for picture enhancement. Pair it with the Bilinear upscaler for the least work.</string>
     <string name="settings_lower_enhancement">Lower enhancement when frames drop</string>
-    <string name="settings_lower_enhancement_hint">If the GPU keeps skipping frames with picture enhancement on, switch to a lighter preset and say so.</string>
+    <string name="settings_lower_enhancement_hint">If the GPU keeps skipping frames with picture enhancement on, turn on low-power rendering first, then switch to lighter presets, and say so.</string>
     <string name="ai_channel">AI tasks</string>
     <string name="ai_subtitles">AI subtitles (Whisper)</string>
     <string name="ai_subtitle_track">AI subtitles</string>
@@ -439,7 +440,9 @@
     <string name="stats_frames">%1$s fps (source %2$s) · dropped %3$d (decoder %4$d)</string>
     <string name="stats_bitrate">Video %1$s · audio %2$s %3$s</string>
     <string name="stats_cache">Cache %1$s s · %2$s MB/s</string>
-    <string name="stats_enhancement">Enhancement %1$s · upscaler %2$s</string>
+    <string name="stats_enhancement">Enhancement %1$s · upscaler %2$s · low-power %3$s</string>
+    <string name="stats_low_power_on">on</string>
+    <string name="stats_low_power_off">off</string>
     <string name="stats_gpu">GPU %1$s ms per frame</string>
     <string name="settings_dynamic_color">Use wallpaper colors</string>
     <string name="settings_dynamic_color_hint">Uses colors taken from your wallpaper instead of the app\'s blue.</string>

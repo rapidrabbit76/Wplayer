@@ -513,6 +513,7 @@ fun PlayerScreen(
                             state.playback,
                             enhancement = stringResource(settings.screen.enhancement.label),
                             upscaler = stringResource(settings.screen.upscaler.label),
+                            lowPowerRendering = settings.screen.lowPowerRendering,
                             gpuFrameMillis = gpuFrameMillis,
                             modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = top),
                         )
@@ -539,6 +540,7 @@ fun PlayerScreen(
                             text = when (notice) {
                                 PlayerNotice.SOFTWARE_FALLBACK -> stringResource(R.string.player_software_fallback)
                                 PlayerNotice.DECODER_FALLBACK -> stringResource(R.string.player_decoder_fallback)
+                                PlayerNotice.LOW_POWER_ENABLED -> stringResource(R.string.player_low_power_enabled)
                                 PlayerNotice.ENHANCEMENT_LOWERED ->
                                     stringResource(R.string.player_enhancement_lowered, stringResource(settings.screen.enhancement.label))
                             },

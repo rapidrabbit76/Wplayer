@@ -119,6 +119,7 @@
     <string name="error_other">发生未知错误。</string>
     <string name="player_software_fallback">硬件解码器无响应，改用软件解码播放。</string>
     <string name="player_decoder_fallback">使用硬件解码时画面停止了。现在改用软件解码播放，下一个视频将以兼容模式开始。</string>
+    <string name="player_low_power_enabled">持续丢帧，已开启低功耗渲染。可在 设置 → 屏幕 中更改。</string>
     <string name="player_enhancement_lowered">持续丢帧，画质增强已降为 %1$s。可在 设置 → 屏幕 中更改。</string>
     <string name="action_cancel">取消</string>
     <string name="action_delete">删除</string>
@@ -377,7 +378,7 @@
     <string name="settings_low_power_rendering">低功耗渲染</string>
     <string name="settings_low_power_rendering_hint">跳过抖动和伽马感知缩放等额外的渲染步骤，让性能较弱的 GPU 有更多余力用于画质增强。搭配 Bilinear 缩放算法可将运算量降到最低。</string>
     <string name="settings_lower_enhancement">掉帧时降低画质增强</string>
-    <string name="settings_lower_enhancement_hint">开启画质增强后，如果 GPU 持续丢帧，会切换到更轻的档位并给出提示。</string>
+    <string name="settings_lower_enhancement_hint">开启画质增强后，如果 GPU 持续丢帧，会先开启低功耗渲染，仍不够时再切换到更轻的档位，并给出提示。</string>
     <string name="ai_channel">AI 任务</string>
     <string name="ai_subtitles">AI 字幕（Whisper）</string>
     <string name="ai_subtitle_track">AI 字幕</string>
@@ -419,7 +420,9 @@
     <string name="stats_frames">%1$s fps（源 %2$s）· 丢帧 %3$d（解码器 %4$d）</string>
     <string name="stats_bitrate">视频 %1$s · 音频 %2$s %3$s</string>
     <string name="stats_cache">缓存 %1$s 秒 · %2$s MB/s</string>
-    <string name="stats_enhancement">画质增强 %1$s · 缩放 %2$s</string>
+    <string name="stats_enhancement">画质增强 %1$s · 缩放 %2$s · 低功耗 %3$s</string>
+    <string name="stats_low_power_on">开</string>
+    <string name="stats_low_power_off">关</string>
     <string name="stats_gpu">GPU 每帧 %1$s 毫秒</string>
     <string name="settings_dynamic_color">使用壁纸取色</string>
     <string name="settings_dynamic_color_hint">使用从壁纸中提取的颜色，而不是应用默认的蓝色。</string>

@@ -119,6 +119,7 @@
     <string name="error_other">Đã xảy ra lỗi không xác định.</string>
     <string name="player_software_fallback">Bộ giải mã phần cứng ngừng phản hồi; đang chuyển sang giải mã bằng phần mềm.</string>
     <string name="player_decoder_fallback">Hình ảnh bị dừng khi sử dụng chế độ giải mã phần cứng nhanh hơn. Đang chuyển sang giải mã bằng phần mềm; video tiếp theo sẽ bắt đầu ở chế độ tương thích.</string>
+    <string name="player_low_power_enabled">Khung hình liên tục bị rớt nên kết xuất tiết kiệm điện đã được bật. Bạn có thể thay đổi trong Cài đặt → Màn hình.</string>
     <string name="player_enhancement_lowered">Khung hình liên tục bị rớt nên tăng cường hình ảnh đã được giảm xuống %1$s. Bạn có thể thay đổi trong Cài đặt → Màn hình.</string>
     <string name="action_cancel">Hủy</string>
     <string name="action_delete">Xóa</string>
@@ -378,7 +379,7 @@ Tệp được lưu vào thư mục %1$s và có thể tìm thấy trong Bộ nh
     <string name="settings_low_power_rendering">Kết xuất tiết kiệm điện</string>
     <string name="settings_low_power_rendering_hint">Bỏ qua các bước kết xuất bổ sung như dithering và phóng to theo gamma, giúp GPU yếu có thêm thời gian cho việc nâng cao chất lượng hình ảnh. Kết hợp với thuật toán phóng to Bilinear để giảm tải nhiều nhất.</string>
     <string name="settings_lower_enhancement">Giảm tăng cường hình ảnh khi rớt khung hình</string>
-    <string name="settings_lower_enhancement_hint">Nếu GPU liên tục bỏ khung hình khi bật tăng cường hình ảnh, ứng dụng sẽ chuyển sang mức nhẹ hơn và thông báo.</string>
+    <string name="settings_lower_enhancement_hint">Nếu GPU liên tục bỏ khung hình khi bật tăng cường hình ảnh, ứng dụng sẽ bật kết xuất tiết kiệm điện trước, sau đó chuyển sang mức nhẹ hơn và thông báo.</string>
     <string name="ai_channel">Tác vụ AI</string>
     <string name="ai_subtitles">Tạo phụ đề bằng AI (Whisper)</string>
     <string name="ai_subtitle_track">Phụ đề AI</string>
@@ -420,7 +421,9 @@ Tệp được lưu vào thư mục %1$s và có thể tìm thấy trong Bộ nh
     <string name="stats_frames">%1$s fps (nguồn %2$s) · rớt %3$d (bộ giải mã %4$d)</string>
     <string name="stats_bitrate">Video %1$s · âm thanh %2$s %3$s</string>
     <string name="stats_cache">Bộ đệm %1$s giây · %2$s MB/s</string>
-    <string name="stats_enhancement">Tăng cường %1$s · phóng to %2$s</string>
+    <string name="stats_enhancement">Tăng cường %1$s · phóng to %2$s · tiết kiệm điện %3$s</string>
+    <string name="stats_low_power_on">bật</string>
+    <string name="stats_low_power_off">tắt</string>
     <string name="stats_gpu">GPU %1$s ms mỗi khung hình</string>
     <string name="settings_dynamic_color">Sử dụng màu từ hình nền</string>
     <string name="settings_dynamic_color_hint">Sử dụng bảng màu lấy từ hình nền thay cho màu xanh dương của ứng dụng.</string>

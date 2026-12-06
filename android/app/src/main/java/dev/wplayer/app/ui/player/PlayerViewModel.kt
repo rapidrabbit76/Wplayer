@@ -26,6 +26,7 @@ import dev.wplayer.app.data.model.AspectRatio
 import dev.wplayer.app.data.model.FramingMode
 import dev.wplayer.app.data.model.ScaleMode
 import dev.wplayer.app.data.model.VideoFraming
+import dev.wplayer.app.data.model.lowered
 import dev.wplayer.app.data.model.MediaButtonAction
 import dev.wplayer.app.data.model.MediaEntry
 import dev.wplayer.app.data.model.MediaKind
@@ -83,7 +84,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Something the player wants the user to know, shown briefly over the video. */
-enum class PlayerNotice { SOFTWARE_FALLBACK, DECODER_FALLBACK, ENHANCEMENT_LOWERED }
+enum class PlayerNotice { SOFTWARE_FALLBACK, DECODER_FALLBACK, LOW_POWER_ENABLED, ENHANCEMENT_LOWERED }
 
 data class PlayerUiState(
     val title: String = "",
@@ -579,7 +580,7 @@ class PlayerViewModel @Inject constructor(
             delay(FRAME_DROP_CHECK_MS)
             val screen = settings.value.screen
             val state = target.engine.state.value
-            val watched = screen.lowerEnhancementOnDrops && screen.enhancement.lighter != null &&
+            val watched = screen.lowerEnhancementOnDrops && screen.lowered() != null &&
                 state.playbackStarted && !state.paused && !state.buffering && !state.seeking && state.videoWidth > 0 &&
                 !inBackground.value && surfaceOwner.value === target.engine
             // Shown frames are counted by their A/V sync, so only video with sound has a rate to compare.
@@ -587,9 +588,10 @@ class PlayerViewModel @Inject constructor(
             val sourceFps = state.stats.containerFps.takeIf { withSound }
             val now = SystemClock.elapsedRealtime() / 1000.0
             if (guard.update(now, state.stats.droppedFrames, target.engine.presentedFrames(), sourceFps, watched)) {
-                Log.w(TAG, "frames keep dropping with ${screen.enhancement}; lowering picture enhancement")
-                updateSettings { it.copy(screen = it.screen.copy(enhancement = it.screen.enhancement.lighter ?: it.screen.enhancement)) }
-                session.update { it.copy(notice = PlayerNotice.ENHANCEMENT_LOWERED) }
+                val notice = if (screen.lowPowerRendering) PlayerNotice.ENHANCEMENT_LOWERED else PlayerNotice.LOW_POWER_ENABLED
+                Log.w(TAG, "frames keep dropping with ${screen.enhancement}, low-power ${screen.lowPowerRendering}; $notice")
+                updateSettings { it.copy(screen = it.screen.lowered() ?: it.screen) }
+                session.update { it.copy(notice = notice) }
             }
         }
     }

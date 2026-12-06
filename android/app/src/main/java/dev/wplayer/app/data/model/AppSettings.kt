@@ -131,6 +131,16 @@ data class ScreenSettings(
 )
 
 /**
+ * The next cheaper settings for a GPU that keeps dropping frames: low-power
+ * rendering first, since it costs the least picture, then a lighter preset.
+ * Null when no shaders run, as there is nothing to make room for.
+ */
+fun ScreenSettings.lowered(): ScreenSettings? {
+    val lighter = enhancement.lighter ?: return null
+    return if (lowPowerRendering) copy(enhancement = lighter) else copy(lowPowerRendering = true)
+}
+
+/**
  * Picture enhancement presets, each a chain of mpv user shaders bundled in assets/shaders.
  * Each shader decides by itself whether it runs: the upscalers only when the picture is
  * shown larger than it is, CAS only at its own size. Every preset also upscales chroma,
