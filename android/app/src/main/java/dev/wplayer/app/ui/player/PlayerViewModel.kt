@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
@@ -288,6 +289,11 @@ class PlayerViewModel @Inject constructor(
                 }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _surfaceSize = MutableStateFlow<IntSize?>(null)
+
+    /** The size mpv draws at, for the stats overlay; smaller than the screen with a lower render resolution. */
+    val surfaceSize: StateFlow<IntSize?> = _surfaceSize.asStateFlow()
 
     /**
      * AI subtitles for the file being played. While they are being made, the
@@ -828,6 +834,7 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun onSurfaceChanged(width: Int, height: Int) {
+        _surfaceSize.value = IntSize(width, height)
         engine?.setSurfaceSize(width, height)
     }
 
@@ -835,6 +842,7 @@ class PlayerViewModel @Inject constructor(
     fun onSurfaceDestroyed(surface: Surface) {
         if (surface != this.surface) return
         this.surface = null
+        _surfaceSize.value = null
         surfaceOwner.value = null
         engine?.detachSurface()
     }

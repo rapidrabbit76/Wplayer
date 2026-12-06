@@ -375,6 +375,9 @@
     <string name="upscaler_bicubic">Bicubic</string>
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos（最锐利）</string>
+    <string name="settings_render_resolution">渲染分辨率</string>
+    <string name="settings_render_resolution_hint">以较低的分辨率绘制视频，再由设备放大到屏幕大小，减轻性能较弱的 GPU 的负担。画面和字幕会略微变柔和。选择不低于屏幕分辨率的选项，或使用直出视频时无效。</string>
+    <string name="render_resolution_full">完整</string>
     <string name="settings_low_power_rendering">低功耗渲染</string>
     <string name="settings_low_power_rendering_hint">跳过抖动和伽马感知缩放等额外的渲染步骤，让性能较弱的 GPU 有更多余力用于画质增强。搭配 Bilinear 缩放算法可将运算量降到最低。</string>
     <string name="settings_lower_enhancement">掉帧时降低画质增强</string>
@@ -424,6 +427,7 @@
     <string name="stats_low_power_on">开</string>
     <string name="stats_low_power_off">关</string>
     <string name="stats_gpu">GPU 每帧 %1$s 毫秒</string>
+    <string name="stats_render">渲染 %1$d×%2$d</string>
     <string name="settings_dynamic_color">使用壁纸取色</string>
     <string name="settings_dynamic_color_hint">使用从壁纸中提取的颜色，而不是应用默认的蓝色。</string>
     <string name="browser_view_list">列表视图</string>
