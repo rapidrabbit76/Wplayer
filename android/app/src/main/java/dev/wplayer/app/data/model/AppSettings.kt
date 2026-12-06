@@ -122,6 +122,8 @@ data class ScreenSettings(
     val upscaler: Upscaler = Upscaler.LANCZOS,
     /** Skip mpv's costlier default rendering steps (dithering, gamma-aware scaling) to free GPU time. */
     val lowPowerRendering: Boolean = false,
+    /** Draw the video smaller than the screen and let the device scale it up, so the GPU draws fewer pixels. */
+    val renderResolution: RenderResolution = RenderResolution.FULL,
     /** Step [enhancement] down when the GPU keeps dropping frames with it. */
     val lowerEnhancementOnDrops: Boolean = true,
     /** Smooth the color banding of compressed gradients (skies, dark scenes). */
@@ -194,6 +196,15 @@ enum class Upscaler(val mpvValue: String) {
     BICUBIC("mitchell"),
     SPLINE36("spline36"),
     LANCZOS("lanczos"),
+}
+
+/** The size mpv draws at: [shortSide] pixels on the screen's shorter side, or the screen's own size when null. */
+@Serializable
+enum class RenderResolution(val shortSide: Int?) {
+    FULL(null),
+    P1080(1080),
+    P720(720),
+    P540(540),
 }
 
 /** Chroma upscaling that predicts color edges from luma (CfL), for half-size chroma (4:2:0). */
