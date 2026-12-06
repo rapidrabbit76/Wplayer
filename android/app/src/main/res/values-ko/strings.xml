@@ -388,7 +388,7 @@
     <string name="upscaler_spline36">Spline36</string>
     <string name="upscaler_lanczos">Lanczos (가장 선명)</string>
     <string name="settings_low_power_rendering">저전력 렌더링</string>
-    <string name="settings_low_power_rendering_hint">디더링과 감마 보정 스케일링 같은 추가 렌더링 단계를 생략해, 성능이 낮은 GPU가 화질 개선에 쓸 여유를 더 확보합니다. 작업량을 가장 줄이려면 Bilinear 확대 방식과 함께 사용하세요.</string>
+    <string name="settings_low_power_rendering_hint">디더링과 감마 보정 스케일링 같은 추가 렌더링 단계를 생략해, 성능이 낮은 GPU가 화질 향상에 쓸 여유를 더 확보합니다. 작업량을 가장 줄이려면 Bilinear 확대 방식과 함께 사용하세요.</string>
     <string name="settings_lower_enhancement">프레임이 빠지면 화질 향상 낮추기</string>
     <string name="settings_lower_enhancement_hint">화질 향상을 켠 상태에서 GPU가 계속 프레임을 건너뛰면 더 가벼운 단계로 바꾸고 알려 줍니다.</string>
     <string name="ai_channel">AI 작업</string>
