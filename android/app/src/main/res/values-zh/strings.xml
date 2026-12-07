@@ -119,8 +119,8 @@
     <string name="error_other">发生未知错误。</string>
     <string name="player_software_fallback">硬件解码器无响应，改用软件解码播放。</string>
     <string name="player_decoder_fallback">使用硬件解码时画面停止了。现在改用软件解码播放，下一个视频将以兼容模式开始。</string>
-    <string name="player_low_power_enabled">持续丢帧，已开启低功耗渲染。可在 设置 → 屏幕 中更改。</string>
-    <string name="player_enhancement_lowered">持续丢帧，画质增强已降为 %1$s。可在 设置 → 屏幕 中更改。</string>
+    <string name="player_low_power_enabled">持续丢帧，已开启低功耗渲染。可在「设置 → 屏幕」中更改。</string>
+    <string name="player_enhancement_lowered">持续丢帧，画质增强已降为 %1$s。可在「设置 → 屏幕」中更改。</string>
     <string name="action_cancel">取消</string>
     <string name="action_delete">删除</string>
     <string name="action_ok">确定</string>
@@ -355,7 +355,7 @@
     <string name="downloads_cancelled">已取消</string>
     <string name="settings_background_play">后台播放</string>
     <string name="settings_background_play_hint">息屏或切换到其他应用后继续播放声音，可在通知栏和锁屏中控制。</string>
-    <string name="settings_combine_seeks">合并连续远程跳转</string>
+    <string name="settings_combine_seeks">合并连续遥控跳转</string>
     <string name="settings_combine_seeks_hint">快速连按 ←/→ 时只显示目标时间，松手后一次跳到位。</string>
     <string name="settings_step_seek_time">跳转时在中央显示时间</string>
     <string name="settings_step_seek_time_hint">用遥控器、键盘或双击跳转时，在屏幕中央显示将要到达的时间。两侧的跳转时长始终显示。</string>
@@ -420,7 +420,7 @@
     <string name="stats_frames">%1$s fps（源 %2$s）· 丢帧 %3$d（解码器 %4$d）</string>
     <string name="stats_bitrate">视频 %1$s · 音频 %2$s %3$s</string>
     <string name="stats_cache">缓存 %1$s 秒 · %2$s MB/s</string>
-    <string name="stats_enhancement">画质增强 %1$s · 缩放 %2$s · 低功耗 %3$s</string>
+    <string name="stats_enhancement">画质增强 %1$s · 缩放算法 %2$s · 低功耗 %3$s</string>
     <string name="stats_low_power_on">开</string>
     <string name="stats_low_power_off">关</string>
     <string name="stats_gpu">GPU 每帧 %1$s 毫秒</string>
