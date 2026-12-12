@@ -347,6 +347,15 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             slot.collectLatest { target -> if (target != null && target.path != VideoPath.DIRECT) watchFrameDrops(target) }
         }
+        // SD video keeps the colors as decoded (see sdColorFilter); on direct output mpv draws nothing.
+        viewModelScope.launch {
+            slot.collectLatest { target ->
+                if (target == null || target.path == VideoPath.DIRECT) return@collectLatest
+                target.engine.state.map { sdColorFilter(it.decodedWidth, it.decodedHeight, it.decodedPrimaries) }
+                    .distinctUntilChanged()
+                    .collect { filter -> target.engine.setProperty("vf", filter) }
+            }
+        }
         // Settings changed while playing apply at once; a new engine starts with them.
         viewModelScope.launch {
             var applied = mpvEnvironment.options(settings.value)

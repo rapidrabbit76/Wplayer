@@ -37,6 +37,11 @@ data class PlaybackState(
     val videoCodec: String? = null,
     val videoWidth: Int = 0,
     val videoHeight: Int = 0,
+    /** The decoder's own frame size, before aspect and filters; 0 until it reports one. */
+    val decodedWidth: Int = 0,
+    val decodedHeight: Int = 0,
+    /** Color primaries as the decoder reports them, before mpv guesses missing ones: `auto` when it names none. */
+    val decodedPrimaries: String? = null,
     val abLoopStart: Double? = null,
     val abLoopEnd: Double? = null,
     val subtitleDelay: Double = 0.0,
@@ -66,6 +71,9 @@ data class PlaybackState(
         "current-tracks/video/codec" -> copy(videoCodec = value.text)
         "video-params/dw" -> copy(videoWidth = value.int?.toInt() ?: 0)
         "video-params/dh" -> copy(videoHeight = value.int?.toInt() ?: 0)
+        "video-dec-params/w" -> copy(decodedWidth = value.int?.toInt() ?: 0)
+        "video-dec-params/h" -> copy(decodedHeight = value.int?.toInt() ?: 0)
+        "video-dec-params/primaries" -> copy(decodedPrimaries = value.text)
         "ab-loop-a" -> copy(abLoopStart = value.double)
         "ab-loop-b" -> copy(abLoopEnd = value.double)
         "sub-delay" -> copy(subtitleDelay = value.double ?: 0.0)

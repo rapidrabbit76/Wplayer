@@ -65,6 +65,23 @@ class PlaybackStateTest {
     }
 
     @Test
+    fun `the decoder's own size and primaries are kept per file`() {
+        val state = PlaybackState()
+            .with("video-dec-params/w", PropertyValue.Int(852))
+            .with("video-dec-params/h", PropertyValue.Int(480))
+            .with("video-dec-params/primaries", PropertyValue.Text("bt.601-525"))
+        assertEquals(852, state.decodedWidth)
+        assertEquals(480, state.decodedHeight)
+        assertEquals("bt.601-525", state.decodedPrimaries)
+        assertNull(state.with("video-dec-params/primaries", PropertyValue.Unavailable).decodedPrimaries)
+
+        val next = state.forNewFile()
+        assertEquals(0, next.decodedWidth)
+        assertEquals(0, next.decodedHeight)
+        assertNull(next.decodedPrimaries)
+    }
+
+    @Test
     fun `unknown properties are ignored`() {
         val state = PlaybackState()
         assertEquals(state, state.with("vsync-jitter", PropertyValue.Double(0.01)))

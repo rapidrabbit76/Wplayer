@@ -101,6 +101,11 @@ const OBSERVED: &[(&CStr, c_int)] = &[
     (c"current-tracks/video/codec", MPV_FORMAT_STRING),
     (c"video-params/dw", MPV_FORMAT_INT64),
     (c"video-params/dh", MPV_FORMAT_INT64),
+    // What the decoder itself reports, before mpv guesses missing color fields
+    // and before filters: the player decides from these how to treat SD colors.
+    (c"video-dec-params/w", MPV_FORMAT_INT64),
+    (c"video-dec-params/h", MPV_FORMAT_INT64),
+    (c"video-dec-params/primaries", MPV_FORMAT_STRING),
     // Also asked of the display as the refresh rate to suit.
     (c"container-fps", MPV_FORMAT_DOUBLE),
     (c"ab-loop-a", MPV_FORMAT_DOUBLE),
