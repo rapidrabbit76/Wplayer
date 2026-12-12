@@ -16,6 +16,7 @@ import dev.wplayer.app.data.PlaybackHistoryRepository
 import dev.wplayer.app.data.PlaylistRepository
 import dev.wplayer.app.data.SearchProgress
 import dev.wplayer.app.data.SettingsRepository
+import dev.wplayer.app.data.withoutFolder
 import dev.wplayer.app.data.SourceRepository
 import dev.wplayer.app.data.SubtitleFontStore
 import dev.wplayer.app.data.ThumbnailRepository
@@ -260,7 +261,10 @@ class BrowserViewModel @AssistedInject constructor(
                 .onSuccess {
                     listing.update { state -> state.copy(entries = state.entries.filterNot { it.path == entry.path }) }
                     history.forget(entry.toRef())
-                    if (entry.kind == MediaKind.DIRECTORY) locks.forgetFolder(route.sourceKey, entry.path)
+                    if (entry.kind == MediaKind.DIRECTORY) {
+                        locks.forgetFolder(route.sourceKey, entry.path)
+                        settingsRepository.updateBrowser { it.copy(pinnedFolders = it.pinnedFolders.withoutFolder(route.sourceKey, entry.path)) }
+                    }
                     message.value = UserMessage.FILE_DELETED
                 }
                 .onFailure { e ->

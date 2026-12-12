@@ -46,6 +46,22 @@ class PinnedFoldersTest {
     }
 
     @Test
+    fun `a deleted folder takes its pin and those below it, not its neighbours`() {
+        val season = PinnedFolder("source-1", "/media/anime/season 1")
+        val sibling = PinnedFolder("source-1", "/media/anime 2")
+        val elsewhere = PinnedFolder("source-2", "/media/anime")
+        assertEquals(
+            listOf(sibling, elsewhere, movies),
+            listOf(anime, season, sibling, elsewhere, movies).withoutFolder("source-1", "/media/anime"),
+        )
+    }
+
+    @Test
+    fun `a folder listed twice in the settings shows once`() {
+        assertEquals(listOf(ShownPin(anime, nas)), shownPins(listOf(anime, anime), listOf(nas), LockState()))
+    }
+
+    @Test
     fun `a pin is named after its folder`() {
         assertEquals("anime", anime.name)
         assertEquals("시즌 1", PinnedFolder("source-1", "/드라마/시즌 1").name)
