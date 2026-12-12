@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,7 @@ import dev.wplayer.app.ui.sources.icon
 /** The sources a folder can be pinned from, and the locks that keep some folders out of sight. */
 data class PinnedFoldersState(val sources: List<Source> = emptyList(), val locks: LockState = LockState())
 
+/** What the folder picker asks of the app: the folders to walk. */
 interface PinnedFolderActions {
     /** The subfolders of [path] in the source [sourceKey], for picking a folder to pin. */
     suspend fun listFolders(sourceKey: String, path: String): List<MediaEntry>
@@ -93,6 +95,7 @@ internal fun PinnedFoldersRow(
     when {
         adding -> FolderPickerDialog(
             sources = state.sources,
+            locks = state.locks,
             listFolders = actions::listFolders,
             onPin = { folder ->
                 onChange { it.pinned(folder) }
@@ -150,6 +153,7 @@ private sealed interface PickedFolder {
 @Composable
 private fun FolderPickerDialog(
     sources: List<Source>,
+    locks: LockState,
     listFolders: suspend (String, String) -> List<MediaEntry>,
     onPin: (PinnedFolder) -> Unit,
     onCancel: () -> Unit,
@@ -159,6 +163,15 @@ private fun FolderPickerDialog(
     val parent = parentPath(path)
     val goUp = { parent?.let { path = it } ?: run { source = null } }
     val chosen = source
+    // The session locks again when the app leaves the foreground, with this dialog still open:
+    // a locked folder being shown goes out of sight, and the picker moves up to one that is not.
+    val hidden = chosen != null && locks.isHidden(chosen.key, path)
+    LaunchedEffect(hidden) {
+        val key = chosen?.key ?: return@LaunchedEffect
+        var visible = path
+        while (locks.isHidden(key, visible)) visible = parentPath(visible) ?: break
+        path = visible
+    }
     AlertDialog(
         onDismissRequest = onCancel,
         title = {
@@ -188,13 +201,13 @@ private fun FolderPickerDialog(
                             }
                         }
                     }
-                } else {
-                    FolderList(chosen, path, listFolders, onOpen = { path = it }, onUp = goUp)
+                } else if (!hidden) {
+                    FolderList(chosen, path, locks, listFolders, onOpen = { path = it }, onUp = goUp)
                 }
             }
         },
         confirmButton = {
-            TextButton(enabled = chosen != null && parent != null, onClick = { chosen?.let { onPin(PinnedFolder(it.key, path)) } }) {
+            TextButton(enabled = chosen != null && parent != null && !hidden, onClick = { chosen?.let { onPin(PinnedFolder(it.key, path)) } }) {
                 Text(stringResource(R.string.pinned_folder_pin_here))
             }
         },
@@ -206,6 +219,8 @@ private fun FolderPickerDialog(
 private fun FolderList(
     source: Source,
     path: String,
+    /** Listed again when they change: the listing leaves out folders they hide. */
+    locks: LockState,
     listFolders: suspend (String, String) -> List<MediaEntry>,
     onOpen: (String) -> Unit,
     onUp: () -> Unit,
@@ -213,13 +228,21 @@ private fun FolderList(
     var folder by remember { mutableStateOf<PickedFolder>(PickedFolder.Loading) }
     // Counts the storage permission being granted, to list the folder again.
     var granted by remember { mutableIntStateOf(0) }
-    LaunchedEffect(source.key, path, granted) {
+    LaunchedEffect(source.key, path, granted, locks) {
         folder = PickedFolder.Loading
         folder = catchingFailures { listFolders(source.key, path) }
             .fold({ PickedFolder.Listed(it) }, { PickedFolder.Failed(UserError.from(it)) })
     }
     val list: @Composable () -> Unit = {
-        LazyColumn(Modifier.fillMaxWidth()) {
+        // A list of its own for each folder, so one opens at its top however far the last was scrolled.
+        key(path) { FolderRows(folder, onOpen, onUp) }
+    }
+    if (source.protocol == SourceProtocol.LOCAL) StoragePermissionGate(onGranted = { granted++ }, content = list) else list()
+}
+
+@Composable
+private fun FolderRows(folder: PickedFolder, onOpen: (String) -> Unit, onUp: () -> Unit) {
+    LazyColumn(Modifier.fillMaxWidth()) {
             item(key = "..") { PickerRow(stringResource(R.string.browser_parent_folder), Icons.Outlined.DriveFolderUpload, onUp) }
             when (val current = folder) {
                 PickedFolder.Loading -> item(key = "loading") {
@@ -235,9 +258,7 @@ private fun FolderList(
                     }
                 }
             }
-        }
     }
-    if (source.protocol == SourceProtocol.LOCAL) StoragePermissionGate(onGranted = { granted++ }, content = list) else list()
 }
 
 @Composable
