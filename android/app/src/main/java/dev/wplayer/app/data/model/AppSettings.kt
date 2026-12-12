@@ -130,7 +130,26 @@ data class ScreenSettings(
     val deband: Boolean = false,
     /** Blend frames to the display's refresh rate so motion does not judder; no new frames are made. */
     val smoothMotion: Boolean = false,
+    /** Color adjustments to the picture mpv draws, independent of [enhancement]. */
+    val color: PictureColor = PictureColor(),
 )
+
+/**
+ * mpv's color controls, each from -100 to 100 with 0 leaving the picture as it
+ * is. They do nothing on direct output, where the decoder draws the picture.
+ */
+@Serializable
+data class PictureColor(
+    val brightness: Int = 0,
+    val contrast: Int = 0,
+    val saturation: Int = 0,
+    val gamma: Int = 0,
+    val hue: Int = 0,
+) {
+    val isNeutral: Boolean get() = this == PictureColor()
+}
+
+val PICTURE_COLOR_RANGE = -100..100
 
 /**
  * The next cheaper settings for a GPU that keeps dropping frames: low-power

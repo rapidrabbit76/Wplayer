@@ -1,6 +1,7 @@
 package dev.wplayer.app.ui.player
 
 import dev.wplayer.app.data.model.AppSettings
+import dev.wplayer.app.data.model.PICTURE_COLOR_RANGE
 import dev.wplayer.app.data.model.RepeatMode
 
 /**
@@ -65,6 +66,12 @@ fun mpvOptions(
     put("hdr-compute-peak", if (lowPower) "no" else "auto")
     put("allow-delayed-peak-detect", yesNo(lowPower))
     put("deband", yesNo(screen.deband))
+    val color = screen.color
+    put("brightness", color.brightness.coerceIn(PICTURE_COLOR_RANGE).toString())
+    put("contrast", color.contrast.coerceIn(PICTURE_COLOR_RANGE).toString())
+    put("saturation", color.saturation.coerceIn(PICTURE_COLOR_RANGE).toString())
+    put("gamma", color.gamma.coerceIn(PICTURE_COLOR_RANGE).toString())
+    put("hue", color.hue.coerceIn(PICTURE_COLOR_RANGE).toString())
     val smooth = screen.smoothMotion && displayFps != null && displayFps > 0
     // mpv cannot read the refresh rate on Android; resampling to the display needs it.
     put("display-fps-override", if (smooth) displayFps.toString() else "0")

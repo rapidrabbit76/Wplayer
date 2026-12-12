@@ -396,6 +396,13 @@
     <string name="settings_deband_hint">Reduces the stair-step color bands in skies and dark scenes.</string>
     <string name="settings_smooth_motion">Smooth motion (frame blending)</string>
     <string name="settings_smooth_motion_hint">Blends neighboring frames to match the display\'s refresh rate, reducing judder. It does not create new frames.</string>
+    <string name="settings_picture_color">Picture color</string>
+    <string name="settings_picture_color_hint">Adjusts the picture the app draws. Can be used together with picture enhancement. Has no effect with direct video output.</string>
+    <string name="picture_color_brightness">Brightness</string>
+    <string name="picture_color_contrast">Contrast</string>
+    <string name="picture_color_saturation">Saturation</string>
+    <string name="picture_color_gamma">Gamma</string>
+    <string name="picture_color_hue">Hue</string>
     <string name="settings_upscaler">Upscaler</string>
     <string name="upscaler_bilinear">Bilinear (fastest)</string>
     <string name="upscaler_bicubic">Bicubic</string>
