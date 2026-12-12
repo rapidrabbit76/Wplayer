@@ -84,6 +84,12 @@ internal fun subtitlePickerEntries(entries: List<MediaEntry>): List<MediaEntry> 
         .filter { !isHiddenName(it.name) && (it.kind == MediaKind.DIRECTORY || it.kind == MediaKind.SUBTITLE) }
         .sortedWith(compareBy<MediaEntry> { it.kind != MediaKind.DIRECTORY }.thenBy(NaturalOrderComparator) { it.name })
 
+/** What the folder picker lists from a folder: its subfolders in natural name order, hidden ones only when [showHidden]. */
+internal fun folderPickerEntries(entries: List<MediaEntry>, showHidden: Boolean): List<MediaEntry> =
+    entries
+        .filter { it.kind == MediaKind.DIRECTORY && (showHidden || !isHiddenName(it.name)) }
+        .sortedWith(compareBy(NaturalOrderComparator) { it.name })
+
 /** Subtitle formats the core re-encodes to UTF-8; the rest (idx/sub, sup) are images. */
 private val TEXT_SUBTITLES = setOf("ass", "sami", "smi", "srt", "ssa", "vtt")
 
@@ -252,6 +258,12 @@ class BrowserRepository @Inject constructor(
     /** Folders and subtitle files in [path] for the subtitle picker; see [subtitlePickerEntries]. */
     suspend fun subtitlePickerListing(sourceKey: String, path: String): List<MediaEntry> =
         subtitlePickerEntries(list(sourceKey, path))
+
+    /** Subfolders of [path] for the folder picker; locked ones are left out until the session is unlocked. */
+    suspend fun folderPickerListing(sourceKey: String, path: String, showHidden: Boolean): List<MediaEntry> {
+        val locks = lockedFolders.state.value
+        return folderPickerEntries(list(sourceKey, path), showHidden).filterNot { locks.isHidden(sourceKey, it.path) }
+    }
 
     /** URI for a subtitle file of any format: text ones are re-encoded, image ones read as they are. */
     suspend fun anySubtitleUri(sourceKey: String, entry: MediaEntry): String =

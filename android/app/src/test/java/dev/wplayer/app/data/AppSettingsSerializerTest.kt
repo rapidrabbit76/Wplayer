@@ -2,6 +2,7 @@ package dev.wplayer.app.data
 
 import androidx.datastore.core.CorruptionException
 import dev.wplayer.app.data.model.AppSettings
+import dev.wplayer.app.data.model.PinnedFolder
 import dev.wplayer.app.data.model.SortField
 import dev.wplayer.app.data.model.ThemeMode
 import java.io.ByteArrayInputStream
@@ -33,6 +34,20 @@ class AppSettingsSerializerTest {
         AppSettingsSerializer.writeTo(settings, out)
         val screen = Json.parseToJsonElement(out.toString(Charsets.UTF_8)).jsonObject.getValue("screen").jsonObject
         assertEquals(Json.parseToJsonElement(framing), screen["globalFraming"])
+    }
+
+    @Test
+    fun `pinned folders survive a round trip in their order`() = runTest {
+        val pins = listOf(PinnedFolder("source-2", "/movies"), PinnedFolder("local", "/Download/영상"))
+        val settings = AppSettings().let { it.copy(browser = it.browser.copy(pinnedFolders = pins)) }
+        val out = ByteArrayOutputStream()
+        AppSettingsSerializer.writeTo(settings, out)
+        assertEquals(pins, read(out.toString(Charsets.UTF_8)).browser.pinnedFolders)
+    }
+
+    @Test
+    fun `settings saved before folders could be pinned have none`() = runTest {
+        assertEquals(emptyList<PinnedFolder>(), read("""{"browser":{"viewMode":"LIST"}}""").browser.pinnedFolders)
     }
 
     @Test
