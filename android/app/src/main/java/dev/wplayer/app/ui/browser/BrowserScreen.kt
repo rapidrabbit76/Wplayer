@@ -755,7 +755,7 @@ private fun openAllFilesAccessSettings(context: Context) {
  * on Android 11+, the legacy storage permission on Android 10.
  */
 @Composable
-private fun StoragePermissionGate(onGranted: () -> Unit, content: @Composable () -> Unit) {
+internal fun StoragePermissionGate(onGranted: () -> Unit, content: @Composable () -> Unit) {
     val context = LocalContext.current
     fun isGranted() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         Environment.isExternalStorageManager()

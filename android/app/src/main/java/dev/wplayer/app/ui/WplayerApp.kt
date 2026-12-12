@@ -192,6 +192,7 @@ fun WplayerApp(columnView: Boolean, onPlay: (PlaybackRequest) -> Unit) {
                     entry<SourcesRoute> {
                         SourcesScreen(
                             onOpenSource = { key -> backStack.add(BrowserRoute(key)) },
+                            onOpenFolder = { sourceKey, path -> backStack.add(BrowserRoute(sourceKey, path)) },
                             onShowInFolder = backStack::showInFolder,
                             onAddSource = { backStack.add(SourceEditorRoute()) },
                             onEditSource = { key -> backStack.add(SourceEditorRoute(key)) },
