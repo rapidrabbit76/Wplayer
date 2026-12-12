@@ -2,6 +2,7 @@ package dev.wplayer.app.ui.player
 
 import dev.wplayer.app.data.model.AppSettings
 import dev.wplayer.app.data.model.NetworkSettings
+import dev.wplayer.app.data.model.PictureColor
 import dev.wplayer.app.data.model.PlaybackSettings
 import dev.wplayer.app.data.model.RepeatMode
 import dev.wplayer.app.data.model.ScreenSettings
@@ -11,6 +12,8 @@ import dev.wplayer.app.data.model.SubtitleSettings
 import dev.wplayer.app.data.model.Upscaler
 import dev.wplayer.app.data.model.VideoEnhancement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MpvOptionsTest {
@@ -126,5 +129,28 @@ class MpvOptionsTest {
         assertEquals("lanczos", onWithDefault["scale"])
         val onWithBicubic = mpvOptions(AppSettings(screen = ScreenSettings(lowPowerRendering = true, upscaler = Upscaler.BICUBIC)))
         assertEquals("mitchell", onWithBicubic["scale"])
+    }
+
+    @Test
+    fun `picture color goes to mpv's options of the same names, neutral by default`() {
+        val names = listOf("brightness", "contrast", "saturation", "gamma", "hue")
+        assertEquals(List(5) { "0" }, names.map { mpvOptions(AppSettings())[it] })
+        val color = PictureColor(brightness = 5, contrast = -10, saturation = 20, gamma = -30, hue = 40)
+        val options = mpvOptions(AppSettings(screen = ScreenSettings(color = color)))
+        assertEquals(listOf("5", "-10", "20", "-30", "40"), names.map { options[it] })
+    }
+
+    @Test
+    fun `picture color outside mpv's range is clamped`() {
+        val color = PictureColor(brightness = 101, contrast = -101, saturation = 500, gamma = -500, hue = Int.MAX_VALUE)
+        val options = mpvOptions(AppSettings(screen = ScreenSettings(color = color)))
+        assertEquals(listOf("100", "-100", "100", "-100", "100"), listOf("brightness", "contrast", "saturation", "gamma", "hue").map { options[it] })
+    }
+
+    @Test
+    fun `picture color is neutral only when every value is zero`() {
+        assertTrue(PictureColor().isNeutral)
+        assertFalse(PictureColor(gamma = 1).isNeutral)
+        assertFalse(PictureColor(hue = -1).isNeutral)
     }
 }

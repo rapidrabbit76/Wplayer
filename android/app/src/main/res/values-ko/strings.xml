@@ -391,6 +391,13 @@
     <string name="settings_deband_hint">하늘이나 어두운 장면에서 색이 계단처럼 끊겨 보이는 현상을 줄입니다.</string>
     <string name="settings_smooth_motion">부드러운 움직임 (프레임 블렌딩)</string>
     <string name="settings_smooth_motion_hint">화면 주사율에 맞춰 앞뒤 프레임을 섞어 툭툭 끊기는 느낌을 줄입니다. 새 프레임을 만들지는 않습니다.</string>
+    <string name="settings_picture_color">화면 색 보정</string>
+    <string name="settings_picture_color_hint">앱이 그리는 영상의 색을 조정하며, 화질 향상과 함께 쓸 수 있습니다. 직접 영상 출력에서는 효과가 없습니다.</string>
+    <string name="picture_color_brightness">밝기</string>
+    <string name="picture_color_contrast">대비</string>
+    <string name="picture_color_saturation">채도</string>
+    <string name="picture_color_gamma">감마</string>
+    <string name="picture_color_hue">색조</string>
     <string name="settings_upscaler">기본 확대 방식</string>
     <string name="upscaler_bilinear">Bilinear (가장 빠름)</string>
     <string name="upscaler_bicubic">Bicubic</string>

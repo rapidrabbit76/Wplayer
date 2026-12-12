@@ -378,6 +378,13 @@
     <string name="settings_deband_hint">减少天空和暗场景中的阶梯状色带。</string>
     <string name="settings_smooth_motion">平滑运动（帧混合）</string>
     <string name="settings_smooth_motion_hint">混合相邻帧以匹配屏幕刷新率，减少抖动。不会生成新的帧。</string>
+    <string name="settings_picture_color">画面色彩</string>
+    <string name="settings_picture_color_hint">调整应用绘制的画面，可与画质增强同时使用。使用直出视频时无效。</string>
+    <string name="picture_color_brightness">亮度</string>
+    <string name="picture_color_contrast">对比度</string>
+    <string name="picture_color_saturation">饱和度</string>
+    <string name="picture_color_gamma">伽马</string>
+    <string name="picture_color_hue">色调</string>
     <string name="settings_upscaler">基础缩放算法</string>
     <string name="upscaler_bilinear">Bilinear（最快）</string>
     <string name="upscaler_bicubic">Bicubic</string>

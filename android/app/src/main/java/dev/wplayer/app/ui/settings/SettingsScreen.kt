@@ -36,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,6 +52,8 @@ import dev.wplayer.app.data.model.FolderNavigation
 import dev.wplayer.app.data.model.GestureSettings
 import dev.wplayer.app.data.model.MediaButtonAction
 import dev.wplayer.app.data.model.OrientationMode
+import dev.wplayer.app.data.model.PICTURE_COLOR_RANGE
+import dev.wplayer.app.data.model.PictureColor
 import dev.wplayer.app.data.model.PlaybackSettings
 import dev.wplayer.app.data.model.ResumeMode
 import dev.wplayer.app.data.model.SUBTITLE_POSITION_RANGE
@@ -507,6 +511,35 @@ private fun LazyListScope.screenSection(settings: AppSettings, onUpdate: ((AppSe
         }
     }
     item {
+        val focusManager = LocalFocusManager.current
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_picture_color)) },
+            supportingContent = { Text(stringResource(R.string.settings_picture_color_hint)) },
+            trailingContent = if (screen.color.isNeutral) {
+                null
+            } else {
+                {
+                    TextButton(
+                        onClick = {
+                            // The button goes away with the reset; a remote's focus would be lost with it.
+                            focusManager.moveFocus(FocusDirection.Down)
+                            update { it.copy(color = PictureColor()) }
+                        },
+                    ) { Text(stringResource(R.string.player_reset)) }
+                }
+            },
+            colors = transparentRowColors(),
+        )
+    }
+    fun colorSlider(@StringRes title: Int, value: Int, change: PictureColor.(Int) -> PictureColor) = item {
+        PictureColorRow(title, value) { changed -> update { it.copy(color = it.color.change(changed)) } }
+    }
+    colorSlider(R.string.picture_color_brightness, screen.color.brightness) { copy(brightness = it) }
+    colorSlider(R.string.picture_color_contrast, screen.color.contrast) { copy(contrast = it) }
+    colorSlider(R.string.picture_color_saturation, screen.color.saturation) { copy(saturation = it) }
+    colorSlider(R.string.picture_color_gamma, screen.color.gamma) { copy(gamma = it) }
+    colorSlider(R.string.picture_color_hue, screen.color.hue) { copy(hue = it) }
+    item {
         ChoiceRow(R.string.settings_orientation, OrientationMode.entries, screen.orientation, { stringResource(it.label) }) { mode ->
             update { it.copy(orientation = mode) }
         }
@@ -783,6 +816,13 @@ private fun <T> PickerRow(
 @Composable
 private fun SliderRow(@StringRes title: Int, value: Int, range: IntRange, onChange: (Int) -> Unit) =
     PercentSliderRow(stringResource(title), value, range) { percent, save -> if (save) onChange(percent) }
+
+/** One picture color control: 0 leaves the picture as it is, so the value shows its sign. */
+@Composable
+private fun PictureColorRow(@StringRes title: Int, value: Int, onChange: (Int) -> Unit) =
+    PercentSliderRow(stringResource(title), value, PICTURE_COLOR_RANGE, valueLabel = { if (it > 0) "+$it" else it.toString() }) { changed, save ->
+        if (save) onChange(changed)
+    }
 
 @Composable
 private fun cacheLabel(megabytes: Int): String = when {

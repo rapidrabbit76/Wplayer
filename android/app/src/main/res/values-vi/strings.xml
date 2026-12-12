@@ -379,6 +379,13 @@ Tệp được lưu vào thư mục %1$s và có thể tìm thấy trong Bộ nh
     <string name="settings_deband_hint">Giảm các dải màu dạng bậc thang trong bầu trời và những cảnh tối.</string>
     <string name="settings_smooth_motion">Làm mượt chuyển động (trộn khung hình)</string>
     <string name="settings_smooth_motion_hint">Trộn các khung hình liền kề để phù hợp với tần số quét của màn hình, giúp giảm hiện tượng giật hình. Tính năng này không tạo thêm khung hình mới.</string>
+    <string name="settings_picture_color">Màu sắc hình ảnh</string>
+    <string name="settings_picture_color_hint">Điều chỉnh hình ảnh do ứng dụng vẽ, dùng được cùng với tăng cường hình ảnh. Không có tác dụng khi dùng xuất hình ảnh trực tiếp.</string>
+    <string name="picture_color_brightness">Độ sáng</string>
+    <string name="picture_color_contrast">Độ tương phản</string>
+    <string name="picture_color_saturation">Độ bão hòa</string>
+    <string name="picture_color_gamma">Gamma</string>
+    <string name="picture_color_hue">Tông màu</string>
     <string name="settings_upscaler">Thuật toán phóng to</string>
     <string name="upscaler_bilinear">Bilinear (nhanh nhất)</string>
     <string name="upscaler_bicubic">Bicubic</string>

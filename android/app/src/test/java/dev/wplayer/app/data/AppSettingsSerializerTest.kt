@@ -2,6 +2,7 @@ package dev.wplayer.app.data
 
 import androidx.datastore.core.CorruptionException
 import dev.wplayer.app.data.model.AppSettings
+import dev.wplayer.app.data.model.PictureColor
 import dev.wplayer.app.data.model.PinnedFolder
 import dev.wplayer.app.data.model.SortField
 import dev.wplayer.app.data.model.ThemeMode
@@ -55,6 +56,12 @@ class AppSettingsSerializerTest {
         val settings = read("""{"appearance":{"themeMode":"LIGHT"},"fromTheFuture":1}""")
         assertEquals(ThemeMode.LIGHT, settings.appearance.themeMode)
         assertEquals(AppSettings().playback, settings.playback)
+    }
+
+    @Test
+    fun `settings saved before picture color existed load with neutral color`() = runTest {
+        assertEquals(PictureColor(), read("""{"screen":{"lowPowerRendering":true}}""").screen.color)
+        assertEquals(PictureColor(saturation = 20), read("""{"screen":{"color":{"saturation":20}}}""").screen.color)
     }
 
     @Test

@@ -79,16 +79,25 @@ fun ListSlider(
     )
 }
 
-/** [onChange] gets each value while dragging (save false), then the released value (save true). */
+/**
+ * [onChange] gets each value while dragging (save false), then the released value (save true).
+ * [valueLabel] is how the value reads beside the title: a percentage unless given.
+ */
 @Composable
-fun PercentSliderRow(title: String, value: Int, range: IntRange, onChange: (percent: Int, save: Boolean) -> Unit) {
+fun PercentSliderRow(
+    title: String,
+    value: Int,
+    range: IntRange,
+    valueLabel: @Composable (Int) -> String = { stringResource(R.string.percent_value, it) },
+    onChange: (percent: Int, save: Boolean) -> Unit,
+) {
     val slider = rememberReleaseSliderState()
     val shown = slider.shown(value)
     ListItem(
         headlineContent = {
             Row {
                 Text(title, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.percent_value, shown.roundToInt()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(valueLabel(shown.roundToInt()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             }
         },
         supportingContent = {
