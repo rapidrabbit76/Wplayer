@@ -6,6 +6,7 @@ import dev.wplayer.app.data.model.Source
 /** A pinned folder the home screen shows, with the source it is in. */
 data class ShownPin(val folder: PinnedFolder, val source: Source)
 
+/** The folder's own name, the last part of its path. */
 val PinnedFolder.name: String get() = path.trimEnd('/').substringAfterLast('/')
 
 /**
@@ -21,13 +22,20 @@ fun List<PinnedFolder>.unpinned(folder: PinnedFolder): List<PinnedFolder> = this
 
 fun List<PinnedFolder>.withoutSource(sourceKey: String): List<PinnedFolder> = filterNot { it.sourceKey == sourceKey }
 
+/** After the folder [path] was deleted: its pin and those of folders below it go too. */
+fun List<PinnedFolder>.withoutFolder(sourceKey: String, path: String): List<PinnedFolder> {
+    val folder = path.trimEnd('/')
+    return filterNot { it.sourceKey == sourceKey && (it.path == folder || it.path.startsWith("$folder/")) }
+}
+
 /**
  * What the home screen shows of [pinned]: a pin whose source is gone is left
  * out, as is one in a locked folder until the session is unlocked, so its name stays out of sight.
+ * Each folder shows once, even if a restored settings file lists it twice.
  */
 fun shownPins(pinned: List<PinnedFolder>, sources: List<Source>, locks: LockState): List<ShownPin> {
     val byKey = sources.associateBy { it.key }
-    return pinned.mapNotNull { pin ->
+    return pinned.distinct().mapNotNull { pin ->
         byKey[pin.sourceKey]
             ?.takeIf { !locks.isHidden(pin.sourceKey, pin.path) }
             ?.let { ShownPin(pin, it) }

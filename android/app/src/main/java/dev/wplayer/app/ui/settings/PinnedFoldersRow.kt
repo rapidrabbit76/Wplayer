@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.AlertDialog
@@ -117,7 +117,8 @@ internal fun PinnedFoldersRow(
                                 modifier = Modifier.weight(1f),
                             )
                             IconButton(onClick = { onChange { it.unpinned(pin.folder) } }) {
-                                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.pinned_folder_unpin))
+                                // Not the trash can: that would read as deleting the folder itself.
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.pinned_folder_unpin))
                             }
                         }
                     }
