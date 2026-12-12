@@ -56,10 +56,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.wplayer.app.R
+import dev.wplayer.app.data.ShownPin
 import dev.wplayer.app.data.model.MediaKind
 import dev.wplayer.app.data.model.MediaRef
 import dev.wplayer.app.data.model.Source
 import dev.wplayer.app.data.model.SourceProtocol
+import dev.wplayer.app.data.name
 import dev.wplayer.app.ui.common.ConfirmDialog
 import dev.wplayer.app.ui.common.FAB_CLEARANCE
 import dev.wplayer.app.ui.common.RowAction
@@ -70,10 +72,11 @@ import dev.wplayer.app.ui.player.PlaybackRequest
 import dev.wplayer.app.ui.player.formatTime
 import dev.wplayer.app.ui.player.toPlaybackRequest
 
-/** The first tab: unfinished videos to continue, then the sources as cards. */
+/** The first tab: unfinished videos to continue, the folders pinned in settings, then the sources as cards. */
 @Composable
 fun SourcesScreen(
     onOpenSource: (String) -> Unit,
+    onOpenFolder: (String, String) -> Unit,
     onAddSource: () -> Unit,
     onEditSource: (String) -> Unit,
     onPlay: (PlaybackRequest) -> Unit,
@@ -82,10 +85,13 @@ fun SourcesScreen(
 ) {
     val sources by viewModel.sources.collectAsStateWithLifecycle()
     val continueWatching by viewModel.continueWatching.collectAsStateWithLifecycle()
+    val pinnedFolders by viewModel.pinnedFolders.collectAsStateWithLifecycle()
     SourcesContent(
         sources = sources,
         continueWatching = continueWatching,
+        pinnedFolders = pinnedFolders,
         onOpenSource = onOpenSource,
+        onOpenFolder = onOpenFolder,
         onAddSource = onAddSource,
         onEditSource = onEditSource,
         onResume = { ref -> onPlay(ref.toPlaybackRequest()) },
@@ -118,6 +124,9 @@ internal fun SourcesContent(
     onResume: (MediaRef) -> Unit,
     loadThumbnail: (suspend (MediaRef) -> Bitmap?)? = null,
     continueActions: ContinueWatchingActions? = null,
+    pinnedFolders: List<ShownPin> = emptyList(),
+    /** Opens a pinned folder, given its source key and path. */
+    onOpenFolder: (String, String) -> Unit = { _, _ -> },
 ) {
     var confirmingClear by remember { mutableStateOf(false) }
     Scaffold(
@@ -165,9 +174,26 @@ internal fun SourcesContent(
                     }
                 }
             }
+            if (pinnedFolders.isNotEmpty()) {
+                sectionTitle(R.string.pinned_folders_title)
+                items(pinnedFolders, key = { "pin\u0000${it.folder.sourceKey}\u0000${it.folder.path}" }) { pin ->
+                    LibraryCard(
+                        icon = pin.source.protocol.icon,
+                        title = pin.folder.name,
+                        summary = "${pin.source.displayName()} · ${pin.folder.path}",
+                        onOpen = { onOpenFolder(pin.folder.sourceKey, pin.folder.path) },
+                    )
+                }
+            }
             sectionTitle(R.string.sources_title)
             items(sources, key = { it.key }) { source ->
-                SourceCard(source, onOpen = { onOpenSource(source.key) }, onEdit = { onEditSource(source.key) })
+                LibraryCard(
+                    icon = source.protocol.icon,
+                    title = source.displayName(),
+                    summary = source.summary(),
+                    onOpen = { onOpenSource(source.key) },
+                    onEdit = if (source.protocol != SourceProtocol.LOCAL) ({ onEditSource(source.key) }) else null,
+                )
             }
         }
     }
@@ -188,12 +214,12 @@ private fun LazyGridScope.sectionTitle(title: Int) {
 }
 
 /**
- * The card opens the source; its edit button sits beside the part that opens,
- * not inside it, so a remote can move to the button: focus never moves to a
- * button inside the focused card.
+ * A source or a pinned folder. The card opens it; the edit button sits beside
+ * the part that opens, not inside it, so a remote can move to the button:
+ * focus never moves to a button inside the focused card.
  */
 @Composable
-private fun SourceCard(source: Source, onOpen: () -> Unit, onEdit: () -> Unit) {
+private fun LibraryCard(icon: ImageVector, title: String, summary: String, onOpen: () -> Unit, onEdit: (() -> Unit)? = null) {
     OutlinedCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -204,12 +230,12 @@ private fun SourceCard(source: Source, onOpen: () -> Unit, onEdit: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(44.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Icon(source.protocol.icon, contentDescription = null) }
+                    Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null) }
                 }
                 Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    Text(source.displayName(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        text = source.summary(),
+                        text = summary,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -217,7 +243,7 @@ private fun SourceCard(source: Source, onOpen: () -> Unit, onEdit: () -> Unit) {
                     )
                 }
             }
-            if (source.protocol != SourceProtocol.LOCAL) {
+            if (onEdit != null) {
                 IconButton(onClick = onEdit, modifier = Modifier.padding(end = 4.dp)) {
                     Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.action_edit))
                 }
@@ -280,7 +306,7 @@ fun Source.displayName(): String =
 private fun Source.summary(): String =
     if (protocol == SourceProtocol.LOCAL) stringResource(R.string.source_local_summary) else "${protocol.label} · $host"
 
-private val SourceProtocol.icon: ImageVector
+internal val SourceProtocol.icon: ImageVector
     get() = when (this) {
         SourceProtocol.LOCAL -> Icons.Outlined.PhoneAndroid
         SourceProtocol.WEBDAV, SourceProtocol.WEBDAVS -> Icons.Outlined.Cloud

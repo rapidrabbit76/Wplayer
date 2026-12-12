@@ -25,6 +25,14 @@
     <string name="settings_clear_search_index">Xóa chỉ mục tìm kiếm</string>
     <string name="settings_clear_search_index_hint">Xóa các tên tệp đã thu thập. Chúng sẽ được thu thập lại khi bạn tìm kiếm hoặc mở thư mục.</string>
     <string name="settings_show_continue_watching_hint">Khi tắt, màn hình đầu tiên của thư viện sẽ không hiển thị nội dung bạn đang xem. Vị trí phát vẫn được ghi nhớ.</string>
+    <string name="settings_pinned_folders">Thư mục ghim vào thư viện</string>
+    <string name="settings_pinned_folders_hint">Thư mục đã ghim hiển thị trên màn hình đầu tiên của thư viện và mở ngay khi chọn.</string>
+    <string name="settings_pinned_folders_none">Không có</string>
+    <string name="pinned_folders_title">Thư mục đã ghim</string>
+    <string name="pinned_folder_add">Thêm thư mục</string>
+    <string name="pinned_folder_pin_here">Ghim thư mục này</string>
+    <string name="pinned_folder_unpin">Bỏ ghim</string>
+    <string name="pinned_folder_no_subfolders">Không có thư mục nào ở đây</string>
     <string name="message_refresh_failed">Không thể làm mới danh sách; đang hiển thị danh sách trước đó</string>
     <string name="browser_search">Tìm kiếm</string>
     <string name="action_clear">Xóa</string>

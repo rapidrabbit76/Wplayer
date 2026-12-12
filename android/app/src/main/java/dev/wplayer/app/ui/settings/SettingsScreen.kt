@@ -157,9 +157,11 @@ fun SettingsCategoryScreen(category: SettingsCategory, onBack: (() -> Unit)?, vi
             override fun add(uri: Uri) = viewModel.addSubtitleFont(uri)
             override fun delete(font: SubtitleFont) = viewModel.deleteSubtitleFont(font)
             override fun dismissFailure() = viewModel.dismissSubtitleFontFailure()
+            override suspend fun listFolders(sourceKey: String, path: String) = viewModel.listFolders(sourceKey, path)
         }
     }
-    SettingsCategoryContent(category, settings, onBack, viewModel::update, maintenance, modelStatus, subtitleFonts)
+    val pinnedFolders by viewModel.pinnedFolders.collectAsStateWithLifecycle()
+    SettingsCategoryContent(category, settings, onBack, viewModel::update, maintenance, modelStatus, subtitleFonts, pinnedFolders)
 }
 
 @Composable
@@ -172,6 +174,7 @@ internal fun SettingsCategoryContent(
     /** Of the whisper model chosen in [settings]. */
     whisperModelStatus: ModelStatus = ModelStatus.NotInstalled,
     subtitleFonts: SubtitleFontsState = SubtitleFontsState(),
+    pinnedFolders: PinnedFoldersState = PinnedFoldersState(),
 ) {
     var confirmingClear by remember { mutableStateOf(false) }
     Scaffold(
@@ -184,6 +187,11 @@ internal fun SettingsCategoryContent(
                     appearanceSection(settings, onUpdate)
                     item { SectionHeader(R.string.settings_browser) }
                     browserSection(settings, onUpdate)
+                    item {
+                        PinnedFoldersRow(settings.browser.pinnedFolders, pinnedFolders, maintenance) { change ->
+                            onUpdate { it.copy(browser = it.browser.copy(pinnedFolders = change(it.browser.pinnedFolders))) }
+                        }
+                    }
                     item { SectionHeader(R.string.settings_pictures) }
                     item {
                         ChoiceRow(
@@ -255,8 +263,8 @@ internal fun SettingsCategoryContent(
     }
 }
 
-/** The settings screen's clean-up actions, and adding subtitle fonts. */
-interface SettingsMaintenance : SubtitleFontActions {
+/** The settings screen's clean-up actions, adding subtitle fonts, and listing folders to pin. */
+interface SettingsMaintenance : SubtitleFontActions, PinnedFolderActions {
     /** Forgets every resume position and the recently played list. */
     fun clearHistory()
     fun clearThumbnails()

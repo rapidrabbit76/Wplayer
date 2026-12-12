@@ -25,6 +25,14 @@
     <string name="settings_clear_search_index">검색 색인 지우기</string>
     <string name="settings_clear_search_index_hint">모아 둔 파일 이름을 지웁니다. 검색하거나 폴더를 열면 다시 모입니다.</string>
     <string name="settings_show_continue_watching_hint">끄면 보관함 첫 화면에 보던 영상이 나오지 않습니다. 이어보기 위치는 그대로 기억합니다.</string>
+    <string name="settings_pinned_folders">보관함에 고정한 폴더</string>
+    <string name="settings_pinned_folders_hint">고정한 폴더는 보관함 첫 화면에 표시되어 바로 열 수 있습니다.</string>
+    <string name="settings_pinned_folders_none">없음</string>
+    <string name="pinned_folders_title">고정한 폴더</string>
+    <string name="pinned_folder_add">폴더 추가</string>
+    <string name="pinned_folder_pin_here">이 폴더 고정</string>
+    <string name="pinned_folder_unpin">고정 해제</string>
+    <string name="pinned_folder_no_subfolders">여기에는 폴더가 없습니다</string>
     <string name="message_refresh_failed">목록을 새로 고치지 못해 이전 목록을 보여 줍니다</string>
     <string name="browser_search">검색</string>
     <string name="action_clear">지우기</string>

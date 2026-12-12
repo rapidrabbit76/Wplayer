@@ -27,6 +27,14 @@
     <string name="settings_clear_search_index">Clear search index</string>
     <string name="settings_clear_search_index_hint">Deletes the collected file names. They are collected again when you search or open folders.</string>
     <string name="settings_show_continue_watching_hint">When off, the library\'s first screen does not show what you were watching. Resume positions are still remembered.</string>
+    <string name="settings_pinned_folders">Folders pinned to the library</string>
+    <string name="settings_pinned_folders_hint">Pinned folders show on the library\'s first screen and open right away.</string>
+    <string name="settings_pinned_folders_none">None</string>
+    <string name="pinned_folders_title">Pinned folders</string>
+    <string name="pinned_folder_add">Add folder</string>
+    <string name="pinned_folder_pin_here">Pin this folder</string>
+    <string name="pinned_folder_unpin">Unpin</string>
+    <string name="pinned_folder_no_subfolders">No folders here</string>
     <string name="message_refresh_failed">Could not refresh the list; showing the previous one</string>
     <string name="browser_search">Search</string>
     <string name="action_clear">Clear</string>

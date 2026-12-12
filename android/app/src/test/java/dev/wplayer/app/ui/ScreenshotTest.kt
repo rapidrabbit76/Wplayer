@@ -26,6 +26,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.wplayer.app.data.ShownPin
 import dev.wplayer.app.data.model.AppSettings
 import dev.wplayer.app.data.model.BrowserViewMode
 import dev.wplayer.app.data.model.Download
@@ -33,6 +34,7 @@ import dev.wplayer.app.data.model.DownloadStatus
 import dev.wplayer.app.data.model.MediaEntry
 import dev.wplayer.app.data.model.MediaKind
 import dev.wplayer.app.data.model.MediaRef
+import dev.wplayer.app.data.model.PinnedFolder
 import dev.wplayer.app.data.model.Playlist
 import dev.wplayer.app.data.model.RepeatMode
 import dev.wplayer.app.data.model.Source
@@ -118,6 +120,10 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = TABLET)
     fun sources_tablet() = capture("sources_tablet") { Sources() }
+
+    @Test
+    @Config(qualifiers = PHONE)
+    fun sources_pinned_phone() = capture("sources_pinned_phone") { Sources(pinned = true) }
 
     @Test
     @Config(qualifiers = TABLET)
@@ -383,7 +389,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Sources() = SourcesContent(
+    private fun Sources(pinned: Boolean = false) = SourcesContent(
         sources = listOf(
             Source(key = "local", name = "", protocol = SourceProtocol.LOCAL),
             server,
@@ -394,6 +400,14 @@ class ScreenshotTest {
             ContinueWatching(MediaRef("source-1", "/video/드라마/2.mp4", "드라마 2화.mp4", false), WatchProgress(1500.0, 3600.0)),
             ContinueWatching(MediaRef("source-1", "/movie/긴 제목의 영화 [2160p HDR].mkv", "긴 제목의 영화 [2160p HDR].mkv", false), WatchProgress(5200.0, 7400.0)),
         ),
+        pinnedFolders = if (pinned) {
+            listOf(
+                ShownPin(PinnedFolder("source-1", "/video/드라마/시즌 1"), server),
+                ShownPin(PinnedFolder("local", "/Download/영상"), Source(key = "local", name = "", protocol = SourceProtocol.LOCAL)),
+            )
+        } else {
+            emptyList()
+        },
         onOpenSource = {},
         onAddSource = {},
         onEditSource = {},
@@ -627,4 +641,5 @@ private object NoOpMaintenance : SettingsMaintenance {
     override fun add(uri: Uri) = Unit
     override fun delete(font: SubtitleFont) = Unit
     override fun dismissFailure() = Unit
+    override suspend fun listFolders(sourceKey: String, path: String) = emptyList<MediaEntry>()
 }

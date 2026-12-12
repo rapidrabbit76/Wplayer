@@ -4,10 +4,13 @@ import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.wplayer.app.data.LockedFolders
 import dev.wplayer.app.data.PlaybackHistoryRepository
 import dev.wplayer.app.data.SettingsRepository
+import dev.wplayer.app.data.ShownPin
 import dev.wplayer.app.data.SourceRepository
 import dev.wplayer.app.data.ThumbnailRepository
+import dev.wplayer.app.data.shownPins
 import dev.wplayer.app.data.model.MediaRef
 import dev.wplayer.app.data.model.Source
 import dev.wplayer.app.data.model.WatchProgress
@@ -29,6 +32,7 @@ class SourcesViewModel @Inject constructor(
     private val history: PlaybackHistoryRepository,
     private val thumbnails: ThumbnailRepository,
     private val settings: SettingsRepository,
+    lockedFolders: LockedFolders,
 ) : ViewModel() {
     val sources: StateFlow<List<Source>> = sourceRepository.sources.stateIn(
         scope = viewModelScope,
@@ -51,6 +55,14 @@ class SourcesViewModel @Inject constructor(
             }
             .take(CONTINUE_LIMIT)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The folders pinned in settings, as far as they can be shown; see [shownPins]. */
+    val pinnedFolders: StateFlow<List<ShownPin>> = combine(
+        settings.settings.map { it.browser.pinnedFolders }.distinctUntilChanged(),
+        sourceRepository.sources,
+        lockedFolders.state,
+        ::shownPins,
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     suspend fun thumbnail(ref: MediaRef): Bitmap? = thumbnails.thumbnail(ref)
 
