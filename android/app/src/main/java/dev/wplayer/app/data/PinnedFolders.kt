@@ -18,8 +18,10 @@ fun List<PinnedFolder>.pinned(folder: PinnedFolder): List<PinnedFolder> {
     return if (pin.path.isEmpty() || pin in this) this else this + pin
 }
 
+/** The pins without [folder]. */
 fun List<PinnedFolder>.unpinned(folder: PinnedFolder): List<PinnedFolder> = this - folder
 
+/** After the source [sourceKey] was deleted: its pins go too. */
 fun List<PinnedFolder>.withoutSource(sourceKey: String): List<PinnedFolder> = filterNot { it.sourceKey == sourceKey }
 
 /** After the folder [path] was deleted: its pin and those of folders below it go too. */
