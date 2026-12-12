@@ -300,7 +300,13 @@ data class BrowserSettings(
     val backgroundIndexing: Boolean = true,
     /** Size of thumbnails in lists and of grid cells, relative to the default. */
     val thumbnailScale: Float = 1f,
+    /** Folders shown as cards on the home screen, in the order they were pinned. */
+    val pinnedFolders: List<PinnedFolder> = emptyList(),
 )
+
+/** A folder of a source; [path] is in the core's `/a/b` form, relative to the source's root. */
+@Serializable
+data class PinnedFolder(val sourceKey: String, val path: String)
 
 /** How the browser offers the way back up from deep folders. */
 @Serializable

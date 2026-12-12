@@ -32,6 +32,7 @@ class SourceRepository @Inject constructor(
     private val cipher: CredentialCipher,
     private val searchIndex: SearchIndex,
     private val lockedFolders: LockedFolders,
+    private val settings: SettingsRepository,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     /** Keys currently registered with the native core. */
@@ -145,6 +146,7 @@ class SourceRepository @Inject constructor(
         disconnect(key)
         searchIndex.forgetSource(key)
         lockedFolders.forgetSource(key)
+        settings.updateBrowser { it.copy(pinnedFolders = it.pinnedFolders.withoutSource(key)) }
     }
 
     private suspend fun disconnect(key: String) = lockFor(key).withLock {
