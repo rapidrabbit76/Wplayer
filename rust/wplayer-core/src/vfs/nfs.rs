@@ -45,13 +45,9 @@ struct Shared {
 impl NfsVfs {
     pub async fn connect(config: &SourceConfig) -> CoreResult<Self> {
         let (uid, gid) = parse_identity(config.username.as_deref())?;
-        let credential = opaque_auth::auth_unix(&auth_unix {
-            stamp: 0,
-            machinename: Opaque::owned(b"wplayer".to_vec()),
-            uid,
-            gid,
-            gids: vec![gid],
-        });
+        let credential = auth_unix::new(0, b"wplayer", uid, gid, vec![gid])
+            .and_then(|auth| opaque_auth::auth_unix(&auth))
+            .map_err(|e| CoreError::InvalidArgument { detail: e.to_string() })?;
         let mut builder = Nfs3ConnectionBuilder::new(TokioConnector, &config.host, path::normalize(&config.root_path)?)
             .connect_from_privileged_port(false)
             .credential(credential);
