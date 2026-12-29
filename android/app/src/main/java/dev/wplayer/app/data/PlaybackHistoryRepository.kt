@@ -18,6 +18,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /** Resume positions, the pages comic archives were left on, the recently played list and subtitle files picked for a video. */
@@ -62,6 +63,18 @@ class PlaybackHistoryRepository @Inject constructor(
             rows.filterNot { locks.isLocked(it.sourceKey, it.path) }
                 .map { RecentMedia(MediaRef(it.sourceKey, it.path, it.name, isDirectory = false), it.playedAtMillis) }
         }
+
+    /**
+     * The entry of [folder] played last: a file in it, or the subfolder leading
+     * to the file. Null when nothing below [folder] is in the recent list.
+     */
+    fun lastPlayedIn(sourceKey: String, folder: String): Flow<String?> {
+        val prefix = folder.trimEnd('/') + "/"
+        return recent().map { played ->
+            played.firstOrNull { it.ref.sourceKey == sourceKey && it.ref.path.startsWith(prefix) }
+                ?.let { prefix + it.ref.path.removePrefix(prefix).substringBefore('/') }
+        }.distinctUntilChanged()
+    }
 
     /** Adds [ref] to the recent list, unless it is in a locked folder. */
     suspend fun recordPlayed(ref: MediaRef) {

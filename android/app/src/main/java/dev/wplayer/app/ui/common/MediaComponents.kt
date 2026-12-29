@@ -38,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -65,6 +66,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -131,11 +135,21 @@ fun MediaRow(
     trailing: (@Composable () -> Unit)? = null,
     /** A locked folder, shown with a lock. */
     locked: Boolean = false,
+    /** Played last in its folder, or holds the file that was: the name stands out. */
+    lastPlayed: Boolean = false,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Box {
         ListItem(
-            headlineContent = { Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            headlineContent = {
+                Text(
+                    text = name,
+                    color = if (lastPlayed) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                    fontWeight = if (lastPlayed) FontWeight.Bold else null,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
             supportingContent = if (supporting == null && progress == null) {
                 null
             } else {
@@ -154,7 +168,11 @@ fun MediaRow(
             },
             leadingContent = {
                 if (loadThumbnail == null) {
-                    Icon(if (locked) Icons.Outlined.Lock else kind.icon, contentDescription = null)
+                    Icon(
+                        if (locked) Icons.Outlined.Lock else kind.icon,
+                        contentDescription = null,
+                        tint = if (lastPlayed) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                    )
                 } else {
                     Thumbnail(kind, loadThumbnail, Modifier.width(listThumbnailWidth).aspectRatio(16f / 9f))
                 }
@@ -165,7 +183,7 @@ fun MediaRow(
             } else {
                 ListItemDefaults.colors()
             },
-            modifier = modifier.combinedClickable(
+            modifier = modifier.lastPlayedState(lastPlayed).combinedClickable(
                 onClick = onClick,
                 onLongClick = if (actions.isEmpty()) null else ({ menuOpen = true }),
                 onLongClickLabel = stringResource(R.string.action_more),
@@ -194,11 +212,14 @@ fun MediaCard(
     loadThumbnail: (suspend () -> Bitmap?)? = null,
     /** A locked folder, shown with a lock. */
     locked: Boolean = false,
+    /** Played last in its folder, or holds the file that was: the name stands out. */
+    lastPlayed: Boolean = false,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Box {
         Column(
             modifier = modifier
+                .lastPlayedState(lastPlayed)
                 .clip(MaterialTheme.shapes.medium)
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                 .combinedClickable(
@@ -221,6 +242,8 @@ fun MediaCard(
             Text(
                 text = name,
                 style = MaterialTheme.typography.bodyMedium,
+                color = if (lastPlayed) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                fontWeight = if (lastPlayed) FontWeight.Bold else null,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
@@ -236,6 +259,14 @@ fun MediaCard(
         }
         RowActionMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, actions = actions)
     }
+}
+
+/** Says "Last played" to screen readers, which cannot see the color. */
+@Composable
+private fun Modifier.lastPlayedState(lastPlayed: Boolean): Modifier {
+    if (!lastPlayed) return this
+    val description = stringResource(R.string.browser_last_played)
+    return semantics { stateDescription = description }
 }
 
 /** A grid tile for a collection (a playlist, recently played): a large icon, name and a count. */

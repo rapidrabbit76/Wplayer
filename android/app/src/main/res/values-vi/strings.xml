@@ -136,6 +136,7 @@
     <string name="browser_sort">Sắp xếp</string>
     <string name="browser_sort_ascending">Tăng dần</string>
     <string name="browser_folders_first">Ưu tiên thư mục</string>
+    <string name="browser_last_played">Phát gần nhất</string>
     <string name="browser_forget_history">Xóa lịch sử phát</string>
     <string name="browser_delete_confirm">Xóa “%1$s”? Bạn không thể hoàn tác thao tác này.</string>
     <string name="browser_delete_folder_confirm">Xóa thư mục “%1$s” cùng toàn bộ nội dung bên trong? Bạn không thể hoàn tác thao tác này.</string>

@@ -220,7 +220,9 @@ fun BrowserScreen(
             if (isRemote && (entry.isPlayable || entry.kind.isViewed)) {
                 add(RowAction(downloadLabel) { startDownload(entry) })
             }
-            if (entry.path in state.progress) add(RowAction(forgetLabel) { viewModel.forgetHistory(entry) })
+            // A finished file has no progress left, but is still marked as played last.
+            val markedFile = entry.path == state.lastPlayed && entry.kind != MediaKind.DIRECTORY
+            if (entry.path in state.progress || markedFile) add(RowAction(forgetLabel) { viewModel.forgetHistory(entry) })
             add(
                 RowAction(deleteLabel) {
                     if (viewModel.deleteNeedsUnlock(entry)) auth.authenticate(deleteLabel) { deleting = entry } else deleting = entry
@@ -489,6 +491,7 @@ internal fun BrowserContent(
                         onClick = { onEntryClick(entry) },
                         loadThumbnail = thumbnailFor(entry),
                         locked = entry.path in state.lockedFolders,
+                        lastPlayed = entry.path == state.lastPlayed,
                         modifier = focusModifier(entry),
                     )
                 }
@@ -506,6 +509,7 @@ internal fun BrowserContent(
                         onClick = { onEntryClick(entry) },
                         loadThumbnail = thumbnailFor(entry),
                         locked = entry.path in state.lockedFolders,
+                        lastPlayed = entry.path == state.lastPlayed,
                         modifier = focusModifier(entry),
                     )
                 }

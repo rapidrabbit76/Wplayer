@@ -544,6 +544,7 @@ class ScreenshotTest {
                 MediaEntry("OST - 메인 테마.flac", "/video/드라마/ost.flac", MediaKind.AUDIO, 42_000_000, null),
             ),
             progress = mapOf("/video/드라마/2.mp4" to WatchProgress(1500.0, 3600.0)),
+            lastPlayed = "/video/드라마/시즌 1",
         )
 
         val rootState = BrowserUiState(
@@ -559,6 +560,7 @@ class ScreenshotTest {
             isLoading = false,
             entries = (1..6).map { MediaEntry("시즌1 ${it}화.mkv", "/video/드라마/시즌 1/$it.mkv", MediaKind.VIDEO, 1_400_000_000, null) },
             progress = mapOf("/video/드라마/시즌 1/1.mkv" to WatchProgress(3500.0, 3600.0)),
+            lastPlayed = "/video/드라마/시즌 1/2.mkv",
         )
     }
 }

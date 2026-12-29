@@ -136,6 +136,7 @@
     <string name="browser_sort">排序</string>
     <string name="browser_sort_ascending">升序</string>
     <string name="browser_folders_first">文件夹优先</string>
+    <string name="browser_last_played">上次播放</string>
     <string name="browser_forget_history">清除播放记录</string>
     <string name="browser_delete_confirm">删除「%1$s」？此操作无法撤销。</string>
     <string name="browser_delete_folder_confirm">删除文件夹「%1$s」及其中的全部内容？此操作无法撤销。</string>

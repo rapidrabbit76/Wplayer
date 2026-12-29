@@ -69,6 +69,8 @@ data class BrowserUiState(
     val settings: BrowserSettings = BrowserSettings(),
     /** Watch progress of files in this folder, by path. */
     val progress: Map<String, WatchProgress> = emptyMap(),
+    /** The path of the entry here played last, a file or the subfolder holding it. */
+    val lastPlayed: String? = null,
     val playlists: List<Playlist> = emptyList(),
     val message: UserMessage? = null,
     /** Searching by name; null while browsing. */
@@ -147,10 +149,10 @@ class BrowserViewModel @AssistedInject constructor(
     val uiState: StateFlow<BrowserUiState> = combine(
         listing,
         settingsRepository.settings,
-        history.progress,
+        combine(history.progress, history.lastPlayedIn(route.sourceKey, route.path), ::Pair),
         playlistRepository.playlists,
         combine(message, search, locks.state, ::Triple),
-    ) { listing, settings, progress, playlists, (message, search, lockState) ->
+    ) { listing, settings, (progress, lastPlayed), playlists, (message, search, lockState) ->
         val entries = arrange(listing.entries, settings.browser)
         val browserSearch = search?.toState(entries)
         val shown = browserSearch?.results ?: entries
@@ -160,6 +162,7 @@ class BrowserViewModel @AssistedInject constructor(
             progress = shown.mapNotNull { entry ->
                 progress[mediaKey(route.sourceKey, entry.path)]?.let { entry.path to it }
             }.toMap(),
+            lastPlayed = lastPlayed,
             playlists = playlists,
             message = message,
             search = browserSearch,

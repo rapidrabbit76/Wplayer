@@ -139,6 +139,7 @@
     <string name="browser_sort">정렬</string>
     <string name="browser_sort_ascending">오름차순</string>
     <string name="browser_folders_first">폴더 먼저</string>
+    <string name="browser_last_played">마지막 재생</string>
     <string name="browser_forget_history">재생 기록 지우기</string>
     <string name="browser_delete_confirm">\u201c%1$s\u201d 파일을 삭제할까요? 되돌릴 수 없습니다.</string>
     <string name="browser_delete_folder_confirm">\u201c%1$s\u201d 폴더와 그 안의 파일을 모두 삭제할까요? 되돌릴 수 없습니다.</string>

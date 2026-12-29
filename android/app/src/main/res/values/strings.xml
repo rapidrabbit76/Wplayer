@@ -143,6 +143,7 @@
     <string name="browser_sort">Sort</string>
     <string name="browser_sort_ascending">Ascending</string>
     <string name="browser_folders_first">Folders first</string>
+    <string name="browser_last_played">Last played</string>
     <string name="browser_forget_history">Clear playback history</string>
     <string name="browser_delete_confirm">Delete “%1$s”? This cannot be undone.</string>
     <string name="browser_delete_folder_confirm">Delete the folder “%1$s” and everything in it? This cannot be undone.</string>
