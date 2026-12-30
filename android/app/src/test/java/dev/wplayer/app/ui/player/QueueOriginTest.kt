@@ -1,6 +1,7 @@
 package dev.wplayer.app.ui.player
 
 import dev.wplayer.app.data.model.BrowserSettings
+import dev.wplayer.app.data.model.FolderSort
 import dev.wplayer.app.data.model.SortField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -19,6 +20,13 @@ class QueueOriginTest {
     fun `a new sort lists the folder again`() {
         val newestFirst = byName.copy(sortField = SortField.DATE, ascending = false)
         assertNotEquals(QueueOrigin.of(play("/show/1.mkv"), byName), QueueOrigin.of(play("/show/2.mkv"), newestFirst))
+    }
+
+    @Test
+    fun `a folder with its own sort plays in that order`() {
+        val settings = byName.copy(folderSorts = listOf(FolderSort("s", "/show", SortField.DATE, ascending = false)))
+        val queue = QueueOrigin.of(play("/show/1.mkv"), settings) as QueueOrigin.Folder
+        assertEquals(SortField.DATE, queue.browser.sortField)
     }
 
     @Test

@@ -2,6 +2,7 @@ package dev.wplayer.app.data
 
 import androidx.datastore.core.CorruptionException
 import dev.wplayer.app.data.model.AppSettings
+import dev.wplayer.app.data.model.FolderSort
 import dev.wplayer.app.data.model.PictureColor
 import dev.wplayer.app.data.model.PinnedFolder
 import dev.wplayer.app.data.model.SortField
@@ -44,6 +45,16 @@ class AppSettingsSerializerTest {
         val out = ByteArrayOutputStream()
         AppSettingsSerializer.writeTo(settings, out)
         assertEquals(pins, read(out.toString(Charsets.UTF_8)).browser.pinnedFolders)
+    }
+
+    @Test
+    fun `folder sorts survive a round trip and older settings have none`() = runTest {
+        val sorts = listOf(FolderSort("source-2", "/news", SortField.DATE, ascending = false, foldersFirst = false))
+        val settings = AppSettings().let { it.copy(browser = it.browser.copy(folderSorts = sorts)) }
+        val out = ByteArrayOutputStream()
+        AppSettingsSerializer.writeTo(settings, out)
+        assertEquals(sorts, read(out.toString(Charsets.UTF_8)).browser.folderSorts)
+        assertEquals(emptyList<FolderSort>(), read("""{"browser":{"sortField":"SIZE"}}""").browser.folderSorts)
     }
 
     @Test

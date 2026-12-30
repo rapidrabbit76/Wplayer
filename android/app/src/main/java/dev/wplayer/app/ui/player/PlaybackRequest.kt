@@ -6,6 +6,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import dev.wplayer.app.data.SourceRepository
 import dev.wplayer.app.data.folderOf
+import dev.wplayer.app.data.forFolder
 import dev.wplayer.app.data.link.firstWebUrl
 import dev.wplayer.app.data.model.BrowserSettings
 import dev.wplayer.app.data.model.MediaRef
@@ -33,7 +34,7 @@ internal sealed interface QueueOrigin {
         /** Null when [request] plays alone: media from other apps, or a link opened outside a playlist. */
         fun of(request: PlaybackRequest, browser: BrowserSettings): QueueOrigin? = when (request) {
             is PlaybackRequest.FromSource -> when (val queue = request.queue) {
-                PlayQueue.Folder -> Folder(request.sourceKey, folderOf(request.path), browser)
+                PlayQueue.Folder -> folderOf(request.path).let { Folder(request.sourceKey, it, browser.forFolder(request.sourceKey, it)) }
                 is PlayQueue.Playlist -> Playlist(queue.playlistId)
             }
             is PlaybackRequest.FromLink -> request.playlist?.let { Playlist(it.playlistId) }

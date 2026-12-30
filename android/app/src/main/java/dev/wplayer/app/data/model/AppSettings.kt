@@ -321,6 +321,18 @@ data class BrowserSettings(
     val thumbnailScale: Float = 1f,
     /** Folders shown as cards on the home screen, in the order they were pinned. */
     val pinnedFolders: List<PinnedFolder> = emptyList(),
+    /** Folders sorted their own way instead of by [sortField], [ascending] and [foldersFirst]. */
+    val folderSorts: List<FolderSort> = emptyList(),
+)
+
+/** How one folder is sorted; [path] as in [PinnedFolder]. Folders below it are not affected. */
+@Serializable
+data class FolderSort(
+    val sourceKey: String,
+    val path: String,
+    val sortField: SortField = SortField.NAME,
+    val ascending: Boolean = true,
+    val foldersFirst: Boolean = true,
 )
 
 /** A folder of a source; [path] is in the core's `/a/b` form, relative to the source's root. */

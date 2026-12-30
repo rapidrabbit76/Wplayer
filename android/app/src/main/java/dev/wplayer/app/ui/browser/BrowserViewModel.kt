@@ -16,11 +16,15 @@ import dev.wplayer.app.data.PlaybackHistoryRepository
 import dev.wplayer.app.data.PlaylistRepository
 import dev.wplayer.app.data.SearchProgress
 import dev.wplayer.app.data.SettingsRepository
+import dev.wplayer.app.data.withOwnSort
 import dev.wplayer.app.data.withoutFolder
 import dev.wplayer.app.data.SourceRepository
 import dev.wplayer.app.data.SubtitleFontStore
 import dev.wplayer.app.data.ThumbnailRepository
 import dev.wplayer.app.data.arrange
+import dev.wplayer.app.data.changeSort
+import dev.wplayer.app.data.forFolder
+import dev.wplayer.app.data.hasOwnSort
 import dev.wplayer.app.data.model.BrowserSettings
 import dev.wplayer.app.data.model.MediaEntry
 import dev.wplayer.app.data.model.MediaKind
@@ -66,7 +70,10 @@ data class BrowserUiState(
     val entries: List<MediaEntry> = emptyList(),
     val isLoading: Boolean = true,
     val error: UserError? = null,
+    /** As this folder uses them, with its own sort if it has one. */
     val settings: BrowserSettings = BrowserSettings(),
+    /** This folder is sorted its own way instead of like the others. */
+    val ownSort: Boolean = false,
     /** Watch progress of files in this folder, by path. */
     val progress: Map<String, WatchProgress> = emptyMap(),
     /** The path of the entry here played last, a file or the subfolder holding it. */
@@ -153,12 +160,14 @@ class BrowserViewModel @AssistedInject constructor(
         playlistRepository.playlists,
         combine(message, search, locks.state, ::Triple),
     ) { listing, settings, (progress, lastPlayed), playlists, (message, search, lockState) ->
-        val entries = arrange(listing.entries, settings.browser)
+        val browser = settings.browser.forFolder(route.sourceKey, route.path)
+        val entries = arrange(listing.entries, browser)
         val browserSearch = search?.toState(entries)
         val shown = browserSearch?.results ?: entries
         listing.copy(
             entries = entries,
-            settings = settings.browser,
+            settings = browser,
+            ownSort = settings.browser.hasOwnSort(route.sourceKey, route.path),
             progress = shown.mapNotNull { entry ->
                 progress[mediaKey(route.sourceKey, entry.path)]?.let { entry.path to it }
             }.toMap(),
@@ -176,7 +185,7 @@ class BrowserViewModel @AssistedInject constructor(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         // The first frame, before history and playlists load: the cached listing with the saved settings.
-        settingsRepository.current.value.browser.let { browser ->
+        settingsRepository.current.value.browser.forFolder(route.sourceKey, route.path).let { browser ->
             listing.value.copy(entries = arrange(listing.value.entries, browser), settings = browser)
         },
     )
@@ -236,6 +245,12 @@ class BrowserViewModel @AssistedInject constructor(
         viewModelScope.launch { settingsRepository.updateBrowser(transform) }
     }
 
+    /** Changes how this folder is sorted, and with it every folder without a sort of its own unless this one has one. */
+    fun updateSort(transform: (BrowserSettings) -> BrowserSettings) =
+        updateSettings { it.changeSort(route.sourceKey, route.path, transform) }
+
+    fun setOwnSort(own: Boolean) = updateSettings { it.withOwnSort(route.sourceKey, route.path, own) }
+
     fun addToPlaylist(entry: MediaEntry, playlistId: Long) {
         viewModelScope.launch {
             val added = playlistRepository.add(playlistId, listOf(entry.toRef()))
@@ -266,7 +281,7 @@ class BrowserViewModel @AssistedInject constructor(
                     history.forget(entry.toRef())
                     if (entry.kind == MediaKind.DIRECTORY) {
                         locks.forgetFolder(route.sourceKey, entry.path)
-                        settingsRepository.updateBrowser { it.copy(pinnedFolders = it.pinnedFolders.withoutFolder(route.sourceKey, entry.path)) }
+                        settingsRepository.updateBrowser { it.withoutFolder(route.sourceKey, entry.path) }
                     }
                     message.value = UserMessage.FILE_DELETED
                 }
