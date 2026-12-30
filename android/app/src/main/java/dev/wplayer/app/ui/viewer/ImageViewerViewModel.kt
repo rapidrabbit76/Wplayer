@@ -16,6 +16,8 @@ import dev.wplayer.app.data.PdfBook
 import dev.wplayer.app.data.PlaybackHistoryRepository
 import dev.wplayer.app.data.SettingsRepository
 import dev.wplayer.app.data.archivePages
+import dev.wplayer.app.data.folderOf
+import dev.wplayer.app.data.forFolder
 import dev.wplayer.app.data.imagePages
 import dev.wplayer.app.data.model.AppSettings
 import dev.wplayer.app.data.model.ComicDirection
@@ -180,7 +182,10 @@ class ImageViewerViewModel @AssistedInject constructor(
         images: Map<String, PageImage>,
     ) = ImageViewerUiState(
         pages = when (listing) {
-            is Listing.Folder -> imagePages(route.sourceKey, listing.entries, settings.browser, lockState)
+            is Listing.Folder -> {
+                val browser = settings.browser.forFolder(route.sourceKey, folderOf(route.path))
+                imagePages(route.sourceKey, listing.entries, browser, lockState)
+            }
             is Listing.Book -> listing.pages
             null -> null
         },

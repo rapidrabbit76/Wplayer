@@ -153,7 +153,7 @@ class SourceRepository @Inject constructor(
         disconnect(key)
         searchIndex.forgetSource(key)
         lockedFolders.forgetSource(key)
-        settings.updateBrowser { it.copy(pinnedFolders = it.pinnedFolders.withoutSource(key)) }
+        settings.updateBrowser { it.withoutSource(key) }
     }
 
     private suspend fun disconnect(key: String) = lockFor(key).withLock {

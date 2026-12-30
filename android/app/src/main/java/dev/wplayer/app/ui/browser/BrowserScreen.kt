@@ -284,7 +284,7 @@ fun BrowserScreen(
             }
             ThumbnailSizeButton(state.settings.thumbnailScale) { scale -> viewModel.updateSettings { it.copy(thumbnailScale = scale) } }
             ViewModeToggle(state.settings.viewMode) { mode -> viewModel.updateSettings { it.copy(viewMode = mode) } }
-            SortMenu(state.settings, viewModel::updateSettings)
+            SortMenu(state.settings, state.ownSort, viewModel::setOwnSort, viewModel::updateSort)
         },
     ) {
         when {
@@ -534,9 +534,15 @@ internal fun LockedFolderMessage(onOpen: () -> Unit) {
     }
 }
 
-/** Sort field, direction and folders-first, in one pop-up. */
+/** Sort field, direction, folders-first and whether they are for this folder only, in one pop-up. */
 @Composable
-private fun SortMenu(settings: BrowserSettings, onChange: ((BrowserSettings) -> BrowserSettings) -> Unit) {
+internal fun SortMenu(
+    settings: BrowserSettings,
+    /** The folder has a sort of its own, which [onChange] then changes. */
+    folderOnly: Boolean = false,
+    onFolderOnlyChange: (Boolean) -> Unit = {},
+    onChange: ((BrowserSettings) -> BrowserSettings) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -560,6 +566,12 @@ private fun SortMenu(settings: BrowserSettings, onChange: ((BrowserSettings) -> 
                 text = { Text(stringResource(R.string.browser_folders_first)) },
                 leadingIcon = { Checkbox(checked = settings.foldersFirst, onCheckedChange = null) },
                 onClick = { onChange { it.copy(foldersFirst = !it.foldersFirst) } },
+            )
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.browser_sort_folder_only)) },
+                leadingIcon = { Checkbox(checked = folderOnly, onCheckedChange = null) },
+                onClick = { onFolderOnlyChange(!folderOnly) },
             )
         }
     }
