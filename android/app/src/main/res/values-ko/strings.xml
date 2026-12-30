@@ -464,6 +464,7 @@
     <string name="continue_watching">이어서 보기</string>
     <string name="continue_remaining">%1$s 남음</string>
     <string name="source_local_summary">이 기기</string>
+    <string name="source_removable_summary">이동식 저장소</string>
     <string name="settings_developer">개발자</string>
     <string name="image_viewer_position">%1$d / %2$d</string>
     <string name="image_viewer_empty">표시할 사진이 없습니다</string>

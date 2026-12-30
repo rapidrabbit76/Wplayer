@@ -195,7 +195,7 @@ private fun FolderPickerDialog(
                 if (chosen == null) {
                     LazyColumn(Modifier.fillMaxWidth()) {
                         items(sources, key = { it.key }) { item ->
-                            PickerRow(item.displayName(), item.protocol.icon) {
+                            PickerRow(item.displayName(), item.icon) {
                                 source = item
                                 path = "/"
                             }

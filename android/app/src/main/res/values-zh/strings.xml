@@ -451,6 +451,7 @@
     <string name="continue_watching">继续观看</string>
     <string name="continue_remaining">剩余 %1$s</string>
     <string name="source_local_summary">此设备</string>
+    <string name="source_removable_summary">可移动存储</string>
     <string name="settings_developer">开发者</string>
     <string name="image_viewer_position">%1$d / %2$d</string>
     <string name="image_viewer_empty">没有可显示的图片</string>

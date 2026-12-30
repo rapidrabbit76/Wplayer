@@ -61,6 +61,7 @@ class ImageCache @Inject constructor(
      * needed; [onProgress] gets the fraction copied, or null while the size is unknown.
      */
     suspend fun file(sourceKey: String, path: String, onProgress: (Float?) -> Unit): File {
+        // Not for SD cards: Android kills an app that still has a file of the card mapped when it is ejected.
         if (sourceKey == SourceRepository.LOCAL_KEY) {
             return withContext(io) {
                 File(sources.localStorage.rootPath, path).takeIf { it.isFile } ?: throw FileNotFoundException(path)
