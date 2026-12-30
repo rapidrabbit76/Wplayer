@@ -536,7 +536,7 @@ class PlayerViewModel @Inject constructor(
     /** Media on this device: device storage, or a file or content URI from another app. */
     private val PlaybackRequest.isLocal: Boolean
         get() = when (this) {
-            is PlaybackRequest.FromSource -> sourceKey == SourceRepository.LOCAL_KEY
+            is PlaybackRequest.FromSource -> SourceRepository.isOnDevice(sourceKey)
             is PlaybackRequest.FromUri -> uri.scheme != "http" && uri.scheme != "https"
             is PlaybackRequest.FromLink -> false
         }

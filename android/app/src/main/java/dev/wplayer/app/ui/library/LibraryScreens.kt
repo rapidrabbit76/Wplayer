@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.wplayer.app.R
+import dev.wplayer.app.data.RemovableStorage
 import dev.wplayer.app.data.SourceRepository
 import dev.wplayer.app.data.folderOf
 import dev.wplayer.app.data.model.MediaKind
@@ -233,11 +234,11 @@ private fun whereItIs(ref: MediaRef, sourceNames: Map<String, String>): String =
         sourceLabel(ref.sourceKey, sourceNames) + " · " + folderOf(ref.path)
     }
 
-/** The source's name; device storage has no stored name. */
+/** The source's name; internal storage has none, nor does an SD card that is not in the device. */
 @Composable
 private fun sourceLabel(sourceKey: String, names: Map<String, String>): String =
-    if (sourceKey == SourceRepository.LOCAL_KEY) {
-        stringResource(R.string.source_local_storage)
-    } else {
-        names[sourceKey] ?: stringResource(R.string.source_missing)
+    when {
+        sourceKey == SourceRepository.LOCAL_KEY -> stringResource(R.string.source_local_storage)
+        RemovableStorage.isVolume(sourceKey) -> names[sourceKey] ?: stringResource(R.string.source_removable_summary)
+        else -> names[sourceKey] ?: stringResource(R.string.source_missing)
     }

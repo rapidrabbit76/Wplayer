@@ -452,6 +452,7 @@ Tệp được lưu vào thư mục %1$s và có thể tìm thấy trong Bộ nh
     <string name="continue_watching">Đang xem</string>
     <string name="continue_remaining">Còn %1$s</string>
     <string name="source_local_summary">Thiết bị này</string>
+    <string name="source_removable_summary">Bộ nhớ di động</string>
     <string name="settings_developer">Nhà phát triển</string>
     <string name="image_viewer_position">%1$d / %2$d</string>
     <string name="image_viewer_empty">Không có hình ảnh để hiển thị</string>

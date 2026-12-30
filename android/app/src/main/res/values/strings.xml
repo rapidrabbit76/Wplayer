@@ -471,6 +471,7 @@
     <string name="continue_watching">Continue watching</string>
     <string name="continue_remaining">%1$s left</string>
     <string name="source_local_summary">This device</string>
+    <string name="source_removable_summary">Removable storage</string>
     <string name="settings_developer">Developer</string>
     <string name="image_viewer_position">%1$d / %2$d</string>
     <string name="image_viewer_empty">No pictures to show</string>

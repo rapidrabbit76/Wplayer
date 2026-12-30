@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.SdCard
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.wplayer.app.R
+import dev.wplayer.app.data.RemovableStorage
 import dev.wplayer.app.data.ShownPin
 import dev.wplayer.app.data.model.MediaKind
 import dev.wplayer.app.data.model.MediaRef
@@ -178,7 +180,7 @@ internal fun SourcesContent(
                 sectionTitle(R.string.pinned_folders_title)
                 items(pinnedFolders, key = { "pin\u0000${it.folder.sourceKey}\u0000${it.folder.path}" }) { pin ->
                     LibraryCard(
-                        icon = pin.source.protocol.icon,
+                        icon = pin.source.icon,
                         title = pin.folder.name,
                         summary = "${pin.source.displayName()} · ${pin.folder.path}",
                         onOpen = { onOpenFolder(pin.folder.sourceKey, pin.folder.path) },
@@ -188,7 +190,7 @@ internal fun SourcesContent(
             sectionTitle(R.string.sources_title)
             items(sources, key = { it.key }) { source ->
                 LibraryCard(
-                    icon = source.protocol.icon,
+                    icon = source.icon,
                     title = source.displayName(),
                     summary = source.summary(),
                     onOpen = { onOpenSource(source.key) },
@@ -299,16 +301,22 @@ private fun ContinueCard(
 
 @Composable
 fun Source.displayName(): String =
-    if (protocol == SourceProtocol.LOCAL) stringResource(R.string.source_local_storage) else name
+    if (protocol == SourceProtocol.LOCAL && !isRemovable) stringResource(R.string.source_local_storage) else name
 
 /** Protocol and host, e.g. "SMB · 192.168.0.10". */
 @Composable
 private fun Source.summary(): String =
-    if (protocol == SourceProtocol.LOCAL) stringResource(R.string.source_local_summary) else "${protocol.label} · $host"
+    when {
+        isRemovable -> stringResource(R.string.source_removable_summary)
+        protocol == SourceProtocol.LOCAL -> stringResource(R.string.source_local_summary)
+        else -> "${protocol.label} · $host"
+    }
 
-internal val SourceProtocol.icon: ImageVector
-    get() = when (this) {
-        SourceProtocol.LOCAL -> Icons.Outlined.PhoneAndroid
+private val Source.isRemovable: Boolean get() = RemovableStorage.isVolume(key)
+
+internal val Source.icon: ImageVector
+    get() = when (protocol) {
+        SourceProtocol.LOCAL -> if (isRemovable) Icons.Outlined.SdCard else Icons.Outlined.PhoneAndroid
         SourceProtocol.WEBDAV, SourceProtocol.WEBDAVS -> Icons.Outlined.Cloud
         else -> Icons.Outlined.Dns
     }

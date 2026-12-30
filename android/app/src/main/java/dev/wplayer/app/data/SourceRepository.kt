@@ -20,7 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -33,6 +33,7 @@ class SourceRepository @Inject constructor(
     private val searchIndex: SearchIndex,
     private val lockedFolders: LockedFolders,
     private val settings: SettingsRepository,
+    private val removable: RemovableStorage,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) {
     /** Keys currently registered with the native core. */
@@ -48,15 +49,21 @@ class SourceRepository @Inject constructor(
         rootPath = Environment.getExternalStorageDirectory().absolutePath,
     )
 
-    val sources: Flow<List<Source>> = dao.observeAll().map { stored ->
-        listOf(localStorage) + stored.map { it.toModel() }
+    /** Internal storage, the SD cards in the device, then the stored sources. */
+    val sources: Flow<List<Source>> = combine(removable.volumes, dao.observeAll()) { volumes, stored ->
+        listOf(localStorage) + volumes + stored.map { it.toModel() }
     }
 
     suspend fun hasStoredPassword(key: String): Boolean =
         key.storedId()?.let { dao.get(it) }?.encryptedPassword != null
 
+    /** The source under [key]; null when it was deleted, or is an SD card not in the device. */
     suspend fun find(key: String): Source? =
-        if (key == LOCAL_KEY) localStorage else key.storedId()?.let { dao.get(it) }?.toModel()
+        if (isOnDevice(key)) onDevice(key) else key.storedId()?.let { dao.get(it) }?.toModel()
+
+    /** Internal storage or a mounted SD card. */
+    private suspend fun onDevice(key: String): Source? =
+        if (key == LOCAL_KEY) localStorage else withContext(io) { removable.mounted().find { it.key == key } }
 
     /**
      * Registers [key] with the native core once; later calls are no-ops.
@@ -65,8 +72,8 @@ class SourceRepository @Inject constructor(
      */
     suspend fun ensureConnected(key: String): Unit = lockFor(key).withLock {
         if (key in connected) return
-        val config = if (key == LOCAL_KEY) {
-            localStorage.toConfig(password = null)
+        val config = if (isOnDevice(key)) {
+            (onDevice(key) ?: throw CoreException.NotFound("source $key")).toConfig(password = null)
         } else {
             val entity = key.storedId()?.let { dao.get(it) } ?: throw CoreException.NotFound("source $key")
             entity.toModel().toConfig(entity.encryptedPassword?.let(cipher::decrypt))
@@ -188,6 +195,9 @@ class SourceRepository @Inject constructor(
 
     companion object {
         const val LOCAL_KEY = "local"
+
+        /** Whether [key] is storage of this device: internal or an SD card. */
+        fun isOnDevice(key: String): Boolean = key == LOCAL_KEY || RemovableStorage.isVolume(key)
 
         /**
          * Web links in playlists, the recent list and resume positions, stored with the link as the path.
