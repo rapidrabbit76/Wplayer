@@ -201,7 +201,8 @@ class BrowserViewModel @AssistedInject constructor(
             listing.update { it.copy(entries = cached ?: it.entries, isLoading = showProgress || cached == null, error = null) }
             catchingFailures {
                 val source = sourceRepository.find(route.sourceKey)
-                listing.update { it.copy(source = source) }
+                // An SD card taken out has no source any more; the folder still shown was on it.
+                listing.update { it.copy(source = source ?: it.source) }
                 browserRepository.list(route.sourceKey, route.path)
             }
                 .onSuccess { entries -> listing.update { it.copy(entries = entries, isLoading = false) } }

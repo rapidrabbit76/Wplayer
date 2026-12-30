@@ -67,7 +67,7 @@ class ImageCache @Inject constructor(
                 File(sources.localStorage.rootPath, path).takeIf { it.isFile } ?: throw FileNotFoundException(path)
             }
         }
-        return cached(sourceKey, path, cacheName("$sourceKey\u0000$path", path)) { target ->
+        return cached(sourceKey, path, cacheName(identity(sourceKey, path), path)) { target ->
             copy(sourceKey, path, target, onProgress)
         }
     }
@@ -78,7 +78,7 @@ class ImageCache @Inject constructor(
      * entries in archive order is cheapest (see [readArchiveEntry]).
      */
     suspend fun archivePage(sourceKey: String, archivePath: String, entryPath: String): File =
-        cached(sourceKey, archivePath, cacheName("$sourceKey\u0000$archivePath\u0000$entryPath", entryPath)) { target ->
+        cached(sourceKey, archivePath, cacheName("${identity(sourceKey, archivePath)}\u0000$entryPath", entryPath)) { target ->
             val bytes = sources.withConnection(sourceKey) { readArchiveEntry(sourceKey, archivePath, entryPath) }
             target.parentFile?.mkdirs()
             val partial = File(target.path + PARTIAL_SUFFIX)
@@ -91,7 +91,7 @@ class ImageCache @Inject constructor(
      * picture, drawn first by [render] if needed.
      */
     suspend fun pdfPage(sourceKey: String, pdfPath: String, pagePath: String, render: suspend (File) -> Unit): File =
-        cached(sourceKey, pdfPath, cacheName("$sourceKey\u0000$pdfPath\u0000$pagePath", pagePath)) { target ->
+        cached(sourceKey, pdfPath, cacheName("${identity(sourceKey, pdfPath)}\u0000$pagePath", pagePath)) { target ->
             target.parentFile?.mkdirs()
             val partial = File(target.path + PARTIAL_SUFFIX)
             render(partial)
@@ -148,6 +148,17 @@ class ImageCache @Inject constructor(
         file == keep || copies[file.name.removeSuffix(PARTIAL_SUFFIX)]?.isLocked != true
     }
 
+    /**
+     * What a copy of [path] is a copy of. For an SD card that includes the file's
+     * version: a card is often filled elsewhere, with new files under old names.
+     */
+    private suspend fun identity(sourceKey: String, path: String): String {
+        val identity = "$sourceKey\u0000$path"
+        if (!RemovableStorage.isVolume(sourceKey)) return identity
+        val root = sources.find(sourceKey)?.rootPath ?: throw FileNotFoundException(path)
+        return identity + "\u0000" + withContext(io) { fileVersion(File(root, path)) }
+    }
+
     /** A name unique to [identity], keeping the extension of [path] for the decoder. */
     private fun cacheName(identity: String, path: String): String {
         val hash = MessageDigest.getInstance("SHA-1").digest(identity.toByteArray()).toHex()
@@ -160,6 +171,9 @@ class ImageCache @Inject constructor(
         const val PARTIAL_SUFFIX = ".part"
     }
 }
+
+/** Changes when [file] is replaced or edited. */
+internal fun fileVersion(file: File): String = "${file.length()}-${file.lastModified()}"
 
 /**
  * Deletes the least recently used of [files] (by modification time) until the

@@ -83,6 +83,15 @@ pub fn read_archive_entry(source_id: String, path: String, entry_path: String) -
     Ok(data)
 }
 
+/// Closes archive `path` of a source if [`read_archive_entry`] left it open for
+/// the next page. Call when done reading: Android kills an app that still has a
+/// file of an SD card open when the card is ejected.
+#[uniffi::export]
+pub fn close_archive(source_id: String, path: String) {
+    let _runtime = runtime::enter();
+    drop(take_last_read(&(source_id, path)));
+}
+
 type ArchiveKey = (String, String);
 
 /// The archive the last entry was read from, positioned just after it, so
@@ -220,6 +229,17 @@ mod tests {
     }
 
     const PAGES: [&str; 4] = ["책/1.png", "책/2.jpg", "책/10.JPG", "책/cover.webp"];
+
+    #[test]
+    fn a_closed_archive_is_not_kept_open() {
+        // A path spelled like no other test's, since they share the archive kept open.
+        let key = (fixtures(), "//pages.zip".to_owned());
+        keep_last_read(key.clone(), open(&key.0, &key.1).unwrap());
+
+        close_archive(key.0.clone(), key.1.clone());
+
+        assert!(take_last_read(&key).is_none());
+    }
 
     #[test]
     fn lists_only_pages_in_reading_order() {
