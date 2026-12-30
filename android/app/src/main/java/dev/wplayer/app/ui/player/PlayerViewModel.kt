@@ -493,6 +493,7 @@ class PlayerViewModel @Inject constructor(
                 // Set for every file, so one link's headers never reach the next file.
                 target.engine.setHttpHeaders(opened.headers)
                 previewUri = (media as? MediaInput.Location)?.uri?.takeIf { request.allowsSeekPreview }
+                viewModelScope.launch(previewDispatcher) { closeStalePreview() }
                 // Local files are already on flash: copying them into the disk cache would only wear it.
                 val cache = if (request.isLocal) "no" else mpvEnvironment.options(appSettings).getValue("cache")
                 target.engine.setProperty("cache", cache)
@@ -878,6 +879,13 @@ class PlayerViewModel @Inject constructor(
     fun hideSeekPreview() {
         previewTarget.value = null
         _seekPreview.value = null
+    }
+
+    /** The preview of a file no longer played keeps that file open. */
+    private fun closeStalePreview() {
+        val stale = previewSession?.takeIf { it.uri != previewUri } ?: return
+        previewSession = null
+        stale.close()
     }
 
     private fun renderPreview(seconds: Double) {

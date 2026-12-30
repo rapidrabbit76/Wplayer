@@ -73,7 +73,8 @@ class ThumbnailRepository @Inject constructor(
             throw e
         } catch (e: Exception) {
             Log.i(TAG, "no thumbnail for ${ref.path}: ${e.message}")
-            failed += key
+            // Not while an SD card is out: its files can be rendered once it is back.
+            if (sources.find(ref.sourceKey) != null) failed += key
             null
         } finally {
             work.deleteRecursively()

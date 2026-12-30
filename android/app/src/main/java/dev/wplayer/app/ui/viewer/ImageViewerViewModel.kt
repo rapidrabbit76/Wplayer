@@ -32,6 +32,7 @@ import dev.wplayer.app.ui.common.UserError
 import dev.wplayer.app.ui.common.catchingFailures
 import dev.wplayer.app.ui.navigation.ImageViewerRoute
 import dev.wplayer.core.ffi.ArchiveEntry
+import dev.wplayer.core.ffi.closeArchive
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -339,6 +340,9 @@ class ImageViewerViewModel @AssistedInject constructor(
     override fun onCleared() {
         // Copies from locked folders live only while their viewer is open.
         appScope.launch {
+            // A page being read when the viewer closed would leave the archive open again.
+            bookReader?.join()
+            if (route is ImageViewerRoute.Archive) withContext(io) { closeArchive(route.sourceKey, route.path) }
             pdf?.close()
             imageCache.forgetLocked()
         }
