@@ -78,6 +78,8 @@ data class BrowserUiState(
     val progress: Map<String, WatchProgress> = emptyMap(),
     /** The path of the entry here played last, a file or the subfolder holding it. */
     val lastPlayed: String? = null,
+    /** [progress] and [lastPlayed] have been read; until then they are empty. */
+    val historyLoaded: Boolean = false,
     val playlists: List<Playlist> = emptyList(),
     val message: UserMessage? = null,
     /** Searching by name; null while browsing. */
@@ -172,6 +174,7 @@ class BrowserViewModel @AssistedInject constructor(
                 progress[mediaKey(route.sourceKey, entry.path)]?.let { entry.path to it }
             }.toMap(),
             lastPlayed = lastPlayed,
+            historyLoaded = true,
             playlists = playlists,
             message = message,
             search = browserSearch,

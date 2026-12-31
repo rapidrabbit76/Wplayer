@@ -677,6 +677,11 @@ private fun LazyListScope.browserSection(settings: AppSettings, onUpdate: ((AppS
             update { it.copy(showContinueWatching = on) }
         }
     }
+    item {
+        SwitchRow(R.string.settings_open_at_last_played, browser.openAtLastPlayed, R.string.settings_open_at_last_played_hint) { on ->
+            update { it.copy(openAtLastPlayed = on) }
+        }
+    }
     item { SwitchRow(R.string.settings_show_thumbnails, browser.showThumbnails) { on -> update { it.copy(showThumbnails = on) } } }
     item { SwitchRow(R.string.settings_show_progress, browser.showProgress) { on -> update { it.copy(showProgress = on) } } }
     item {
