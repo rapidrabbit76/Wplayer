@@ -304,6 +304,8 @@
     <string name="folder_navigation_both">경로 막대 + 상위 폴더(..)</string>
     <string name="folder_navigation_path_bar">경로 막대만</string>
     <string name="folder_navigation_parent_row">상위 폴더(..)만</string>
+    <string name="settings_open_at_last_played">폴더를 열 때 마지막 재생 항목으로 이동</string>
+    <string name="settings_open_at_last_played_hint">폴더를 열면 그 안에서 마지막으로 재생한 항목까지 한 번 스크롤합니다.</string>
     <string name="settings_show_progress">시청 진행 막대 표시</string>
     <string name="settings_show_subtitle_files">자막 파일 표시</string>
     <string name="settings_show_other_files">기타 파일 표시</string>

@@ -293,6 +293,8 @@
     <string name="folder_navigation_both">路径栏 + 上级文件夹（..）</string>
     <string name="folder_navigation_path_bar">仅路径栏</string>
     <string name="folder_navigation_parent_row">仅上级文件夹（..）</string>
+    <string name="settings_open_at_last_played">打开文件夹时定位到上次播放的项目</string>
+    <string name="settings_open_at_last_played_hint">打开文件夹时，列表会滚动一次，定位到其中上次播放的项目。</string>
     <string name="settings_show_progress">显示观看进度条</string>
     <string name="settings_show_subtitle_files">显示字幕文件</string>
     <string name="settings_show_other_files">显示其他文件</string>

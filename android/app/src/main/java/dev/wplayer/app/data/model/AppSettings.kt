@@ -310,6 +310,8 @@ data class BrowserSettings(
     /** Show how much of each file was watched. */
     val showProgress: Boolean = true,
     val showThumbnails: Boolean = true,
+    /** Opening a folder brings the entry played last into view. */
+    val openAtLastPlayed: Boolean = false,
     /** On wide screens, show the parent folder next to the current one. */
     val columnView: Boolean = true,
     val folderNavigation: FolderNavigation = FolderNavigation.BOTH,

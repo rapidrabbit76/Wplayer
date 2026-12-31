@@ -147,6 +147,8 @@ fun BrowserScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // A search result in this very folder is shown here rather than in a new column.
     var focus by rememberSaveable { mutableStateOf(focusPath) }
+    // Kept while subfolders or a file are open, so coming back is not opening the folder again.
+    var opening by rememberSaveable { mutableStateOf(true) }
     var addingToPlaylist by remember { mutableStateOf<MediaEntry?>(null) }
     var deleting by remember { mutableStateOf<MediaEntry?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -258,6 +260,8 @@ fun BrowserScreen(
                 loadThumbnail = viewModel::thumbnail,
                 parentEntry = parentEntry,
                 scrollTo = focus,
+                opening = opening,
+                onOpened = { opening = false },
             )
         } else {
             SearchResults(search, state, viewModel::refresh, onEntryClick, entryActions, viewModel::thumbnail)
@@ -392,6 +396,9 @@ internal fun BrowserContent(
     emptyMessage: String = stringResource(R.string.browser_empty),
     /** An entry to bring into view once it is listed. */
     scrollTo: String? = null,
+    /** The folder was just opened, so the entry played last may still be brought into view; ends with [onOpened]. */
+    opening: Boolean = false,
+    onOpened: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
@@ -422,27 +429,55 @@ internal fun BrowserContent(
         scrolledTo = scrollTo
     }
 
-    // With a remote, focus starts on the entry to show, the one used last (back from a
-    // subfolder), or the first, so OK opens something right away. Touch mode ignores this.
+    val openAt = state.lastPlayed?.takeIf { path ->
+        opening && scrollTo == null && isCurrentColumn && state.settings.openAtLastPlayed && state.entries.any { it.path == path }
+    }
+    LaunchedEffect(opening, openAt, state.historyLoaded, state.entries.isEmpty()) {
+        // Nothing to go to: whatever is played or set from now on does not move the list.
+        if (opening && openAt == null && state.historyLoaded && state.entries.isNotEmpty()) onOpened()
+    }
+
+    // With a remote, focus starts on the entry to show, the one played last if the folder opens
+    // there, the one used last (back from a subfolder), or the first, so OK opens something
+    // right away. Touch mode ignores this.
     var lastFocused by rememberSaveable { mutableStateOf<String?>(null) }
-    val focusTarget = (scrollTo ?: lastFocused)?.takeIf { path -> state.entries.any { it.path == path } }
+    val focusTarget = (scrollTo ?: openAt ?: lastFocused)?.takeIf { path -> state.entries.any { it.path == path } }
         ?: state.entries.firstOrNull()?.path
     val entryFocus = remember { FocusRequester() }
     var focusPlaced by remember { mutableStateOf(false) }
-    LaunchedEffect(focusTarget, grid) {
-        if (focusPlaced || !isCurrentColumn || focusTarget == null) return@LaunchedEffect
-        val item = state.entries.indexOfFirst { it.path == focusTarget } + if (parent != null) 1 else 0
-        val visible = if (grid) {
-            gridState.layoutInfo.visibleItemsInfo.any { it.index == item }
-        } else {
-            listState.layoutInfo.visibleItemsInfo.any { it.index == item }
+    val inputMode = LocalInputModeManager.current
+    LaunchedEffect(focusTarget, openAt, grid) {
+        // The history may arrive after the first entry got the focus.
+        if ((focusPlaced && openAt == null) || !isCurrentColumn || focusTarget == null) return@LaunchedEffect
+        if (openAt != null && (if (grid) gridState.canScrollBackward else listState.canScrollBackward)) {
+            // Already scrolled by hand while the history or the listing was loading.
+            onOpened()
+            return@LaunchedEffect
         }
-        if (!visible) {
+        val item = state.entries.indexOfFirst { it.path == focusTarget } + if (parent != null) 1 else 0
+        // Focus brings an entry cut off at the edge fully into view, but touch mode has none.
+        val visible = if (grid) {
+            val layout = gridState.layoutInfo
+            layout.visibleItemsInfo.any {
+                it.index == item && (openAt == null || it.offset.y >= 0 && it.offset.y + it.size.height <= layout.viewportEndOffset)
+            }
+        } else {
+            val layout = listState.layoutInfo
+            layout.visibleItemsInfo.any {
+                it.index == item && (openAt == null || it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset)
+            }
+        }
+        // By touch the target gets no focus, so only opening at it is a reason to move the list.
+        if (!visible && (openAt != null || inputMode.inputMode != InputMode.Touch)) {
             if (grid) gridState.scrollToItem(item) else listState.scrollToItem(item)
         }
         withFrameNanos { } // Until the item is laid out with its requester.
         focusPlaced = true
         entryFocus.requestFocus()
+        if (openAt != null) {
+            lastFocused = openAt
+            onOpened()
+        }
     }
     val focusModifier: (MediaEntry) -> Modifier = { entry ->
         Modifier
@@ -458,7 +493,7 @@ internal fun BrowserContent(
             .pullToRefresh(
                 isRefreshing = state.isLoading,
                 state = pullState,
-                enabled = LocalInputModeManager.current.inputMode == InputMode.Touch,
+                enabled = inputMode.inputMode == InputMode.Touch,
                 onRefresh = onRefresh,
             ),
     ) {

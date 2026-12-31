@@ -309,6 +309,8 @@
     <string name="folder_navigation_both">Path bar + parent folder (..)</string>
     <string name="folder_navigation_path_bar">Path bar only</string>
     <string name="folder_navigation_parent_row">Parent folder (..) only</string>
+    <string name="settings_open_at_last_played">Open folders at the last played item</string>
+    <string name="settings_open_at_last_played_hint">Opening a folder scrolls once to what you played last in it.</string>
     <string name="settings_show_progress">Show watch progress bars</string>
     <string name="settings_show_subtitle_files">Show subtitle files</string>
     <string name="settings_show_other_files">Show other files</string>

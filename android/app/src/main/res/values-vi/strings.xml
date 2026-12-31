@@ -293,6 +293,8 @@
     <string name="folder_navigation_both">Thanh đường dẫn + thư mục cha (..)</string>
     <string name="folder_navigation_path_bar">Chỉ thanh đường dẫn</string>
     <string name="folder_navigation_parent_row">Chỉ thư mục cha (..)</string>
+    <string name="settings_open_at_last_played">Mở thư mục tại mục phát gần nhất</string>
+    <string name="settings_open_at_last_played_hint">Khi mở thư mục, danh sách cuộn một lần đến mục bạn đã phát gần nhất trong đó.</string>
     <string name="settings_show_progress">Hiển thị thanh tiến độ xem</string>
     <string name="settings_show_subtitle_files">Hiển thị tệp phụ đề</string>
     <string name="settings_show_other_files">Hiển thị các tệp khác</string>

@@ -58,6 +58,12 @@ class AppSettingsSerializerTest {
     }
 
     @Test
+    fun `folders open at their top unless the user chose otherwise`() = runTest {
+        assertEquals(false, read("""{"browser":{"viewMode":"LIST"}}""").browser.openAtLastPlayed)
+        assertEquals(true, read("""{"browser":{"openAtLastPlayed":true}}""").browser.openAtLastPlayed)
+    }
+
+    @Test
     fun `settings saved before folders could be pinned have none`() = runTest {
         assertEquals(emptyList<PinnedFolder>(), read("""{"browser":{"viewMode":"LIST"}}""").browser.pinnedFolders)
     }
